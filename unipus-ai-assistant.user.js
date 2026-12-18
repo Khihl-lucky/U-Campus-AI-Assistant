@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         U校园AI助手（DeepSeek 全栈）
 // @namespace    https://github.com/Khihl-lucky/U-Campus-AI-Assistant
-// @version      0.1.21
+// @version      0.1.22
 // @description  为 U校园 AI 版课程打造的 DeepSeek 答题助手：自动遍历目录、文本/视觉解题、ASR 听力转写、TTS 口语作答、界面液态玻璃浮窗与多端点更新检查。
 // @author       Khihl
 // @license      GPL-3.0-or-later
@@ -34,8 +34,8 @@
    * 0. 元数据与通用工具
    * ========================================================================== */
   const SCRIPT_NAME = 'U校园AI助手';
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '0.1.21';
-  const BUILD = '20261218T1920';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '0.1.22';
+  const BUILD = '20261218T1958';
   const W = (typeof unsafeWindow !== 'undefined' ? unsafeWindow : (typeof window !== 'undefined' ? window : globalThis));
   const ROOT = (typeof document !== 'undefined' ? document : null);
   const NS = 'unipus.ai.v1';
@@ -1646,11 +1646,11 @@
             </section>
             <section class="promo-page promo-page-2" id="promoPage2" aria-label="赞助码" aria-hidden="true" inert>
               <h2>如果这个脚本帮到了你</h2>
-              <p class="promo-sub">欢迎请作者喝杯咖啡。你的每一份支持，都是持续维护与更新的动力。</p>
+              <p class="promo-sub">作者花大量时间金钱和deepseek一同构建了这个脚本，如果你喜欢的话，可以请作者一杯咖啡哦~</p>
               <div class="promo-qr-stage">
                 <div class="promo-qr-card" id="promoQr2"><span class="qr-ph loading">赞助码加载中…</span></div>
               </div>
-              <p class="promo-qr-tip">扫码即可赞助，金额随意，心意无价。感谢你愿意支持一位独立开发者。</p>
+              <p class="promo-qr-tip">作者会非常感谢你的支持并加油努力更新的💪！</p>
             </section>
             <section class="promo-page promo-page-3" id="promoPage3" aria-label="赞助人名单" aria-hidden="true" inert>
               <div class="promo-gold-fx" aria-hidden="true">${embers}</div>
