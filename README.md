@@ -47,6 +47,11 @@
 
 **[安装 U校园AI助手 v0.1.34](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/unipus-ai-assistant.user.js)**
 
+国内网络如果打不开 `raw.githubusercontent.com`，用下面任一镜像地址安装（均跟随 `main` 分支最新脚本）：
+
+- **[安装 U校园AI助手 v0.1.34（ghproxy 镜像）](https://ghproxy.net/https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/unipus-ai-assistant.user.js)**
+- **[安装 U校园AI助手 v0.1.34（gh-proxy 镜像）](https://gh-proxy.com/https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/unipus-ai-assistant.user.js)**
+
 也可以手动新建脚本，把仓库根目录的 [unipus-ai-assistant.user.js](./unipus-ai-assistant.user.js) 全文粘贴进去并保存。
 
 ### 3. 配置 DeepSeek
