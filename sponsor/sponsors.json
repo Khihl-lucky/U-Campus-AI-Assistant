@@ -3,5 +3,9 @@
   "title": "感谢每一位支持者",
   "currency": "CNY",
   "updatedAt": "2026-12-18",
-  "sponsors": []
+  "sponsors": [
+    { "name": "向先生", "amount": 5, "message": "感谢支持，祝你学习顺利！" },
+    { "name": "郑先生", "amount": 10, "message": "感谢支持，祝你学习顺利！" },
+    { "name": "徐女士", "amount": 15, "message": "感谢支持，祝你学习顺利！" }
+  ]
 }
