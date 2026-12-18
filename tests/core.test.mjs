@@ -10,7 +10,7 @@ const source = fs.readFileSync(path.resolve(here, '../unipus-ai-assistant.user.j
 const gmStore = new Map();
 const sandbox = {
   console, TextEncoder, TextDecoder, URL, setTimeout, clearTimeout, setInterval, clearInterval,
-  GM_info: { script: { version: '0.1.20' } },
+  GM_info: { script: { version: '0.1.21' } },
   GM_getValue: (k, d) => gmStore.has(k) ? gmStore.get(k) : d,
   GM_setValue: (k, v) => { gmStore.set(k, String(v)); },
   GM_xmlhttpRequest: () => ({ abort() {} })
@@ -21,7 +21,7 @@ const I = sandbox.__UNIPUS_AI_INTERNALS__;
 const plain = x => JSON.parse(JSON.stringify(x));
 
 test('脚本可在无 DOM 环境完成求值并暴露纯函数', () => {
-  assert.equal(I.VERSION, '0.1.20');
+  assert.equal(I.VERSION, '0.1.21');
   assert.equal(typeof I.validateChoiceAnswers, 'function');
 });
 
@@ -260,4 +260,17 @@ test('赞助直链：Gitee 优先 + GitHub 回退，raw 地址与占位回退', 
   assert.equal(I.giteeSponsorUrl('sponsor.json'), '');
   I.SPONSOR.gitee = prevGitee;
   assert.match(source, /raw\.githubusercontent\.com/);
+});
+
+test('更新源配置：用户脚本元数据与 Updater 均指向公开仓库 main', () => {
+  const raw = 'https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/unipus-ai-assistant.user.js';
+  assert.ok(source.includes('// @downloadURL  ' + raw));
+  assert.ok(source.includes('// @updateURL    ' + raw));
+  assert.ok(source.includes("const UPDATE_REPO = { owner: 'Khihl-lucky', repo: 'U-Campus-AI-Assistant', branch: 'main', path: 'unipus-ai-assistant.user.js' };"));
+  assert.ok(!source.includes("owner: '[GITHUB_OWNER]', repo: '[REPO]', branch: 'main'"));
+  const u = new I.Updater({}, {});
+  assert.equal(u.raw, raw);
+  assert.deepEqual(Array.from(u.endpoints, e => e.name), ['ghproxy', 'gh-proxy', 'raw', 'GitHub API']);
+  assert.equal(u.endpoints.find(e => e.name === 'raw').url.split('?')[0], raw);
+  assert.equal(u.endpoints.find(e => e.name === 'GitHub API').url.split('?')[0], 'https://api.github.com/repos/Khihl-lucky/U-Campus-AI-Assistant/contents/unipus-ai-assistant.user.js');
 });

@@ -1,12 +1,14 @@
 // ==UserScript==
 // @name         U校园AI助手（DeepSeek 全栈）
 // @namespace    https://github.com/Khihl-lucky/U-Campus-AI-Assistant
-// @version      0.1.20
+// @version      0.1.21
 // @description  为 U校园 AI 版课程打造的 DeepSeek 答题助手：自动遍历目录、文本/视觉解题、ASR 听力转写、TTS 口语作答、界面液态玻璃浮窗与多端点更新检查。
 // @author       Khihl
 // @license      GPL-3.0-or-later
 // @match        https://ucontent.unipus.cn/*
 // @icon         https://ucontent.unipus.cn/favicon.ico
+// @downloadURL  https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/unipus-ai-assistant.user.js
+// @updateURL    https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/unipus-ai-assistant.user.js
 // @run-at       document-idle
 // @noframes
 // @grant        GM_xmlhttpRequest
@@ -32,8 +34,8 @@
    * 0. 元数据与通用工具
    * ========================================================================== */
   const SCRIPT_NAME = 'U校园AI助手';
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '0.1.20';
-  const BUILD = '20261218T1106';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '0.1.21';
+  const BUILD = '20261218T1920';
   const W = (typeof unsafeWindow !== 'undefined' ? unsafeWindow : (typeof window !== 'undefined' ? window : globalThis));
   const ROOT = (typeof document !== 'undefined' ? document : null);
   const NS = 'unipus.ai.v1';
@@ -1790,7 +1792,7 @@
   /* ==========================================================================
    * 7. 多端点更新检查（参考脚本的探测/择优/缓存交互）
    * ========================================================================== */
-  const UPDATE_REPO = { owner: '[GITHUB_OWNER]', repo: '[REPO]', branch: 'main', path: 'unipus-ai-assistant.user.js' };
+  const UPDATE_REPO = { owner: 'Khihl-lucky', repo: 'U-Campus-AI-Assistant', branch: 'main', path: 'unipus-ai-assistant.user.js' };
   const UPDATE_THROTTLE = 30 * 60 * 1000;
   const UPDATE_AUTO_INTERVAL = 2 * 3600 * 1000;
 

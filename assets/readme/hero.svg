@@ -36,7 +36,7 @@
 
     <g id="meta-pills" font-size="18" font-weight="600">
       <rect x="0" y="286" width="132" height="42" rx="21" fill="#3b82f6" fill-opacity=".17" stroke="#60a5fa" stroke-opacity=".46"/>
-      <text x="66" y="313" text-anchor="middle" fill="#bfdbfe">v0.1.20</text>
+      <text x="66" y="313" text-anchor="middle" fill="#bfdbfe">v0.1.21</text>
       <rect x="146" y="286" width="212" height="42" rx="21" fill="#ffffff" fill-opacity=".07" stroke="#ffffff" stroke-opacity=".16"/>
       <text x="252" y="313" text-anchor="middle" fill="#dbe6f5">单文件 · 零外部依赖</text>
       <rect x="372" y="286" width="232" height="42" rx="21" fill="#34d399" fill-opacity=".1" stroke="#34d399" stroke-opacity=".38"/>

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.1.20-4f46e5?style=flat-square" alt="Version v0.1.20">
+  <img src="https://img.shields.io/badge/version-v0.1.21-4f46e5?style=flat-square" alt="Version v0.1.21">
   <img src="https://img.shields.io/badge/platform-Tampermonkey-3b82f6?style=flat-square" alt="Tampermonkey userscript">
   <img src="https://img.shields.io/badge/runtime-single%20file%20%C2%B7%20zero%20deps-22d3ee?style=flat-square" alt="Single file, zero external dependencies">
   <img src="https://img.shields.io/badge/LLM-DeepSeek%20text%20%C2%B7%20vision%20%C2%B7%20ASR%20%C2%B7%20TTS-818cf8?style=flat-square" alt="DeepSeek text, vision, ASR and TTS">
@@ -45,7 +45,7 @@
 
 点击下面的 GitHub Raw 地址，脚本管理器会自动识别 `.user.js` 并进入安装页：
 
-**[安装 U校园AI助手 v0.1.20](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/unipus-ai-assistant.user.js)**
+**[安装 U校园AI助手 v0.1.21](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/unipus-ai-assistant.user.js)**
 
 也可以手动新建脚本，把仓库根目录的 [unipus-ai-assistant.user.js](./unipus-ai-assistant.user.js) 全文粘贴进去并保存。
 
@@ -149,6 +149,13 @@ API Key 仅通过 `GM_getValue/GM_setValue` 保存到脚本管理器存储；日
 - **检查点**：GM 存储保存任务状态、分数、预览答案与口语逐句进度；同一课程用单实例心跳锁避免双标签页同时提交。
 - **日志**：保留信息/成功/警告/错误/跳过/复用等彩色等级，最多保留最近 240 条；不会把 API Key 写入日志。
 
+## 更新检查
+
+- 用户脚本元数据 `@downloadURL` / `@updateURL` 已指向本仓库 `main` 分支的 `unipus-ai-assistant.user.js`，Tampermonkey 可按自身周期检查新版本。
+- 脚本内 `UPDATE_REPO` 已配置为 `Khihl-lucky/U-Campus-AI-Assistant@main`；点击浮窗版本号可手动检查更新。
+- 浮窗检查器并行探测 raw、ghproxy、gh-proxy 与 GitHub Contents API，取最高语义版本、不降级；安装地址与最高可达版本绑定。检查结果缓存 30 分钟，自动检查间隔约 2 小时。
+- 更新器只读取脚本文本比较版本；实际安装由脚本管理器完成，不在页面内直接执行下载的代码。
+
 ## 使用边界与注意事项
 
 - **角色扮演题必须手动完成**。脚本检测到未完成的 `role-play` 题会停在「需手动完成」：请自己选角、听示范、点蓝色麦克风完成己方全部轮次，出现真实评分后再点继续。脚本不会选角、点播放、点录音或把“听完示范”当成完成。
@@ -171,7 +178,7 @@ node --check .\unipus-ai-assistant.user.js
 node .\tests\core.test.mjs
 ```
 
-`tests/core.test.mjs` 覆盖：无 DOM 求值、Runner 默认设置/日志脱敏、版本比较、更新端点择优、模型 JSON 容错、选择/填空校验、WAV 编码与 16k 重采样切片、当前页面起点映射、提交确认框兼容、每日弹窗门控、名单解析与资源 URL 生成。
+`tests/core.test.mjs` 覆盖：无 DOM 求值、Runner 默认设置/日志脱敏、版本比较、更新端点择优与真实仓库更新源配置、模型 JSON 容错、选择/填空校验、WAV 编码与 16k 重采样切片、当前页面起点映射、提交确认框兼容、每日弹窗门控、名单解析与资源 URL 生成。
 
 `tests/serve.mjs` 是仅本机回环的烟雾测试静态服务器（默认端口 8766），用于把工作区脚本临时加载到已登录页面，不会自动部署到生产脚本管理器。
 

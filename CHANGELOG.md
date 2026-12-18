@@ -4,6 +4,20 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [0.1.21] - 2026-12-18
+
+### Changed
+
+- 完成公开发布后的更新源配置：`UPDATE_REPO` 由占位符改为 `{ owner: 'Khihl-lucky', repo: 'U-Campus-AI-Assistant', branch: 'main', path: 'unipus-ai-assistant.user.js' }`。
+- 用户脚本元数据新增 `@downloadURL` 与 `@updateURL`，指向本仓库 `main` 分支的 Raw 用户脚本，供 Tampermonkey/Violentmonkey 检查与安装更新。
+- `Updater` 现在会实际并行探测 raw、ghproxy、gh-proxy、GitHub Contents API 四条更新端点；保留最高语义版本择优、不降级、安装地址与版本绑定、30 分钟节流与约 2 小时自动检查逻辑。
+- 构建标识更新为 `20261218T1920`，脚本内部版本兜底值更新为 `0.1.21`。
+
+### Tests
+
+- 新增“更新源配置：用户脚本元数据与 Updater 均指向公开仓库 main”测试，断言 `@downloadURL`、`@updateURL`、`UPDATE_REPO`、raw 地址与 GitHub API 端点。
+- 自动测试增至 **16/16** 通过；README/更新日志安装版本徽标同步为 v0.1.21。
+
 ## [0.1.20] - 2026-12-18
 
 ### Changed
