@@ -3,7 +3,6 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.1.34-4f46e5?style=flat-square" alt="Version v0.1.34">
   <img src="https://img.shields.io/badge/platform-Tampermonkey-3b82f6?style=flat-square" alt="Tampermonkey userscript">
   <img src="https://img.shields.io/badge/runtime-single%20file%20%C2%B7%20zero%20deps-22d3ee?style=flat-square" alt="Single file, zero external dependencies">
   <img src="https://img.shields.io/badge/LLM-DeepSeek%20text%20%C2%B7%20vision%20%C2%B7%20ASR%20%C2%B7%20TTS-818cf8?style=flat-square" alt="DeepSeek text, vision, ASR and TTS">
@@ -45,12 +44,12 @@
 
 点击下面的 GitHub Raw 地址，脚本管理器会自动识别 `.user.js` 并进入安装页：
 
-**[安装 U校园AI助手 v0.1.34](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/unipus-ai-assistant.user.js)**
+**[安装 U校园AI助手（GitHub Raw）](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/unipus-ai-assistant.user.js)**
 
 国内网络如果打不开 `raw.githubusercontent.com`，用下面任一镜像地址安装（均跟随 `main` 分支最新脚本）：
 
-- **[安装 U校园AI助手 v0.1.34（ghproxy 镜像）](https://ghproxy.net/https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/unipus-ai-assistant.user.js)**
-- **[安装 U校园AI助手 v0.1.34（gh-proxy 镜像）](https://gh-proxy.com/https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/unipus-ai-assistant.user.js)**
+- **[安装 U校园AI助手（ghproxy 镜像）](https://ghproxy.net/https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/unipus-ai-assistant.user.js)**
+- **[安装 U校园AI助手（gh-proxy 镜像）](https://gh-proxy.com/https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/unipus-ai-assistant.user.js)**
 
 也可以手动新建脚本，把仓库根目录的 [unipus-ai-assistant.user.js](./unipus-ai-assistant.user.js) 全文粘贴进去并保存。
 
