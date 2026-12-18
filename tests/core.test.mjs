@@ -10,7 +10,7 @@ const source = fs.readFileSync(path.resolve(here, '../unipus-ai-assistant.user.j
 const gmStore = new Map();
 const sandbox = {
   console, TextEncoder, TextDecoder, URL, setTimeout, clearTimeout, setInterval, clearInterval,
-  GM_info: { script: { version: '0.1.22' } },
+  GM_info: { script: { version: '0.1.34' } },
   GM_getValue: (k, d) => gmStore.has(k) ? gmStore.get(k) : d,
   GM_setValue: (k, v) => { gmStore.set(k, String(v)); },
   GM_xmlhttpRequest: () => ({ abort() {} })
@@ -21,14 +21,14 @@ const I = sandbox.__UNIPUS_AI_INTERNALS__;
 const plain = x => JSON.parse(JSON.stringify(x));
 
 test('脚本可在无 DOM 环境完成求值并暴露纯函数', () => {
-  assert.equal(I.VERSION, '0.1.22');
+  assert.equal(I.VERSION, '0.1.34');
   assert.equal(typeof I.validateChoiceAnswers, 'function');
 });
 
 test('UI 结构契约：关键节点 ID 与设置入口完整保留', () => {
   const hasId = id => source.includes(`id="${id}"`) || source.includes(`id = '${id}'`) || source.includes(`id='${id}'`);
   const ids = ['box', 'themeBtn', 'minBtn', 'ver', 'badge', 'updateSlot', 'keyChip', 'keyState', 'modelChip', 'modelState', 'runChip', 'runState',
-    'startBtn', 'startLabel', 'pauseBtn', 'pauseLabel', 'stopBtn', 'skipBtn', 'settingsBtn', 'settingsLabel', 'logBtn', 'aboutBtn', 'settings',
+      'startBtn', 'startLabel', 'pauseBtn', 'pauseLabel', 'settingsBtn', 'settingsLabel', 'logBtn', 'aboutBtn', 'settings',
     'cfgApiKey', 'cfgBaseUrl', 'cfgTextModel', 'cfgVisionModel', 'cfgVoice', 'cfgEnableOral', 'cfgOralMinScore', 'cfgOralMaxAttempts',
     'cfgScope', 'cfgSubmitMode', 'cfgEnableDiscussion', 'cfgStudyVocabulary', 'cfgRequestInterval', 'cfgQuestionDelay', 'cfgDebug',
     'exportDebugBtn', 'clearDebugBtn', 'thinking', 'thinkingText', 'log', 'footerQr', 'uaiAuthor',
@@ -124,6 +124,30 @@ test('填空答案校验：数量一致、非空、保留原文大小写与内�
   assert.deepEqual(plain(ok), { ok: true, answers: ['on the Internet', 'Working-from-home'] });
   assert.equal(I.validateFillAnswers(2, { answers: ['only-one'] }).ok, false);
   assert.equal(I.validateFillAnswers(1, { answers: ['   '] }).ok, false);
+});
+
+test('图片题干填空：视觉读图提示词与 handleFill 分支契约', () => {
+  const prompt = I.Prompts.fillImage(10, 'Directions: Listen to the lecture again and complete the fact sheet with the words and phrases you hear.', 'With regard to time, there are two different types of culture: monochronic and polychronic.', true);
+  assert.match(prompt, /图片呈现题面/);
+  assert.match(prompt, /编号 1\) 到 10\)/);
+  assert.match(prompt, /精确等于 10/);
+  assert.match(prompt, /第 i 项对应图中编号 i 的空格/);
+  assert.match(prompt, /不要按关键词在录音里出现的顺序排列/);
+  assert.match(prompt, /只填这个空缺少的单词或短语/);
+  assert.match(prompt, /大小写规则/);
+  assert.match(prompt, /"answers"/);
+  assert.match(prompt, /With regard to time/);
+  // 有材料图时 handleFill 必须走 Vision（读图定位空格）；图片下载失败时停止，不提交猜测答案；纯文本题仍走文本模型。
+  const m = source.match(/async handleFill\(meta, main\) \{([\s\S]*?)\n    async handleShortAnswer/);
+  assert.ok(m, '应能定位 handleFill');
+  const body = m[1];
+  assert.match(body, /const questionImages = collectImageUrls\(main\)/);
+  assert.match(body, /if \(questionImages\.length\)/);
+  assert.match(body, /this\.imageDataUrls\(main\)/);
+  assert.match(body, /Prompts\.fillImage\(inputs\.length, pageText, transcript, !!transcript\)/);
+  assert.match(body, /this\.askVisionJson\(/);
+  assert.match(body, /不会提交猜测的答案/);
+  assert.match(body, /else \{\s*checked = await this\.askJson\(Prompts\.fill\(/);
 });
 
 test('从当前选中页面解析起始位置：Unit2 / Listening1 / While you listen / Task2', () => {

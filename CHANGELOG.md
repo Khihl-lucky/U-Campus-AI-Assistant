@@ -1,8 +1,32 @@
 # 更新日志
 
+## [0.1.34] - 2026-12-19
+
+- 新增 Filament Liquid Glass 风材质升级：极光环境层 + 深玻璃主体 + 镜面/光谱边缘高光；浅色更通透、深色为烟熏玻璃 + 冷蓝发光边。
+- 标题栏 Logo 与关于弹窗品牌 Logo 更换为新的白鹅头像（内嵌 Base64，离线可用）。
+- 合并开始/停止为同一个按钮：空闲时蓝色渐变“开始”，运行中浅红玻璃“停止”；暂停按钮改为 U校园 同款琥珀 soft 样式。
+- 删除“跳过当前”按钮及其 SkipError/skipRequested/requestSkip 相关逻辑。
+- 新增右下角拖拽调整窗口大小（最小 300×340、最大视口内、持久化、双击恢复默认）并将作者信息固定在窗口底角。
+- 收起/展开改用 FLIP + Web Animations API，仅动画 transform/opacity；新增日志面板平滑折叠动画。
+- 修复多处无效 font 简写，统一按钮与输入框字体声明；顶部状态 chips、按钮/设置/日志字体尺寸与 U校园 原始设计对齐。
+
 本项目更新日志只记录脚本功能、答题流程、页面交互、稳定性与工程测试相关的技术变更。
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
+
+## [0.1.23] - 2026-12-18
+
+### Fixed
+
+- 修复**题干为图片的填空题**被当成纯文本题作答、提交后得 0 分的问题：U校园 Unit 4 Listening 1 `While you listen` Task 2 的事实表整张以图片呈现，页面 `main.innerText` 与 HTML 里都不含空格所在的句子，仅靠文字 + ASR 转写无法定位每个空；模型把听到的 10 个关键短语按出现顺序填入（`monochronic and polychronic`、`being on time`…），与正确答案（`on time`、`one at a time`、`schedules`、`interrupted`、`balance`…）全部错位。
+- `handleFill()` 检测到当前题含材料图片（`collectImageUrls(main)` 命中）时改走视觉流程：`imageDataUrls()` 下载图片 → 新增 `Prompts.fillImage()` 要求逐空读图、按图中编号 1..N 对齐、只填该空缺少的词 → `askVisionJson()` 校验数量/非空/单空长度 ≤120 字符后回写原生输入框。
+- 图片题干但图片下载失败时直接报错暂停，**不回退到文本模型猜测，也不提交**。
+- 纯文本填空题保持原 `Prompts.fill()` 文本模型路径不变。
+
+### Tests
+
+- 新增“图片题干填空：视觉读图提示词与 handleFill 分支契约”测试；自动测试增至 **17/17**。
+- 构建标识更新为 `20261218T2341`，脚本内部版本兜底值更新为 `0.1.23`。
 
 ## [0.1.21] - 2026-12-18
 

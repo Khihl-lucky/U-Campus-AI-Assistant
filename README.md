@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.1.22-4f46e5?style=flat-square" alt="Version v0.1.22">
+  <img src="https://img.shields.io/badge/version-v0.1.34-4f46e5?style=flat-square" alt="Version v0.1.34">
   <img src="https://img.shields.io/badge/platform-Tampermonkey-3b82f6?style=flat-square" alt="Tampermonkey userscript">
   <img src="https://img.shields.io/badge/runtime-single%20file%20%C2%B7%20zero%20deps-22d3ee?style=flat-square" alt="Single file, zero external dependencies">
   <img src="https://img.shields.io/badge/LLM-DeepSeek%20text%20%C2%B7%20vision%20%C2%B7%20ASR%20%C2%B7%20TTS-818cf8?style=flat-square" alt="DeepSeek text, vision, ASR and TTS">
@@ -45,7 +45,7 @@
 
 点击下面的 GitHub Raw 地址，脚本管理器会自动识别 `.user.js` 并进入安装页：
 
-**[安装 U校园AI助手 v0.1.22](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/unipus-ai-assistant.user.js)**
+**[安装 U校园AI助手 v0.1.34](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/unipus-ai-assistant.user.js)**
 
 也可以手动新建脚本，把仓库根目录的 [unipus-ai-assistant.user.js](./unipus-ai-assistant.user.js) 全文粘贴进去并保存。
 
@@ -75,7 +75,7 @@
 | 题型 | 页面识别 | 主要能力 |
 |---|---|---|
 | 客观选择 | `.question-common-abs-choice`、`.multipleChoice` | 单选、多选、判断；模型输出选项并校验题组数、字母范围 |
-| 填空 | `.comp-abs-input input` | 文本/短语/选词填空；保留大小写与内部空格并回读 |
+| 填空 | `.comp-abs-input input` | 文本/短语/选词填空；保留大小写与内部空格并回读；题干是图片（事实表/表格）时自动走视觉模型读图定位空格，图片下载失败则暂停不提交 |
 | 自由文本 | `.question-inputbox textarea`、`.question-inputbox-input` | 多文本框、字数上限、占位与题目上下文；结构化生成 `answers[]` |
 | 讨论 | `textarea.uai-bbs-ant-input`、讨论列表 | 原创英文回答；图片材料用视觉模型读表格/图表；已有本人评论不重复发布 |
 | 词汇 | `.question-vocabulary` | 自动翻阅词汇卡（可在设置关闭） |
@@ -174,11 +174,11 @@ API Key 仅通过 `GM_getValue/GM_setValue` 保存到脚本管理器存储；日
 # 语法检查
 node --check .\unipus-ai-assistant.user.js
 
-# 纯逻辑自动测试（当前 15 项）
+# 纯逻辑自动测试（当前 17 项）
 node .\tests\core.test.mjs
 ```
 
-`tests/core.test.mjs` 覆盖：无 DOM 求值、Runner 默认设置/日志脱敏、版本比较、更新端点择优与真实仓库更新源配置、模型 JSON 容错、选择/填空校验、WAV 编码与 16k 重采样切片、当前页面起点映射、提交确认框兼容、每日弹窗门控、名单解析与资源 URL 生成。
+`tests/core.test.mjs` 覆盖：无 DOM 求值、Runner 默认设置/日志脱敏、版本比较、更新端点择优与真实仓库更新源配置、模型 JSON 容错、选择/填空校验、图片题干填空的视觉分支契约、WAV 编码与 16k 重采样切片、当前页面起点映射、提交确认框兼容、每日弹窗门控、名单解析与资源 URL 生成。
 
 `tests/serve.mjs` 是仅本机回环的烟雾测试静态服务器（默认端口 8766），用于把工作区脚本临时加载到已登录页面，不会自动部署到生产脚本管理器。
 
