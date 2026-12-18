@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">U校园 AI 助手工作流</title>
+  <desc id="desc">从当前选中的课程页面进入，路由到不同题型，由 DeepSeek 文本、视觉、ASR 与 TTS 能力处理，再回到 U校园原生录音、上传、评分与提交流程；底层以持久化检查点、评分保底、可见确认按钮和幂等提交保护每次操作。</desc>
+  <defs>
+    <linearGradient id="wf-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07101f"/>
+      <stop offset="1" stop-color="#0d1630"/>
+    </linearGradient>
+    <linearGradient id="wf-accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#60a5fa"/>
+      <stop offset="1" stop-color="#818cf8"/>
+    </linearGradient>
+    <linearGradient id="wf-line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="0.5" stop-color="#60a5fa"/>
+      <stop offset="1" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="560" rx="28" fill="url(#wf-bg)"/>
+  <rect x="1" y="1" width="1198" height="558" rx="27" fill="none" stroke="#ffffff" stroke-opacity=".12"/>
+
+  <g id="wf-heading" transform="translate(60 0)" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+    <text x="0" y="66" font-size="36" font-weight="700" fill="#f8fafc">一条流水线，回到 U校园原生流程</text>
+    <text x="0" y="102" font-size="21" fill="#9fb0c9">从当前高亮页面起步，而不是回到单元第一章重新遍历</text>
+    <text x="1080" y="65" text-anchor="end" font-family="'Cascadia Code',Consolas,monospace" font-size="17" fill="#8bd8f5">ARCHITECTURE / FLOW</text>
+  </g>
+
+  <g id="pipeline" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+    <g id="stage-enter">
+      <rect x="60" y="150" width="246" height="186" rx="20" fill="#60a5fa" fill-opacity=".085" stroke="#60a5fa" stroke-opacity=".38"/>
+      <circle cx="86" cy="180" r="5" fill="#22d3ee"/>
+      <text x="100" y="186" font-family="'Cascadia Code',Consolas,monospace" font-size="17" fill="#8bd8f5" letter-spacing="1">01 / ENTER</text>
+      <text x="82" y="238" font-size="27" font-weight="700" fill="#f8fafc">当前页面</text>
+      <text x="82" y="275" font-size="19" fill="#b8c8dd">目录 · 阶段 · Task</text>
+      <text x="82" y="302" font-size="19" fill="#b8c8dd">高亮位置就是起点</text>
+    </g>
+    <g id="stage-route">
+      <rect x="338" y="150" width="246" height="186" rx="20" fill="#818cf8" fill-opacity=".085" stroke="#818cf8" stroke-opacity=".4"/>
+      <circle cx="364" cy="180" r="5" fill="#a5b4fc"/>
+      <text x="378" y="186" font-family="'Cascadia Code',Consolas,monospace" font-size="17" fill="#c7d2fe" letter-spacing="1">02 / ROUTE</text>
+      <text x="360" y="238" font-size="27" font-weight="700" fill="#f8fafc">识别题型</text>
+      <text x="360" y="275" font-size="19" fill="#b8c8dd">选择 · 填空 · 文本</text>
+      <text x="360" y="302" font-size="19" fill="#b8c8dd">讨论 · 口语 · 角色扮演</text>
+    </g>
+    <g id="stage-solve">
+      <rect x="616" y="150" width="246" height="186" rx="20" fill="#a78bfa" fill-opacity=".08" stroke="#a78bfa" stroke-opacity=".4"/>
+      <circle cx="642" cy="180" r="5" fill="#c4b5fd"/>
+      <text x="656" y="186" font-family="'Cascadia Code',Consolas,monospace" font-size="17" fill="#ddd6fe" letter-spacing="1">03 / SOLVE</text>
+      <text x="638" y="238" font-size="27" font-weight="700" fill="#f8fafc">DeepSeek 全栈</text>
+      <text x="638" y="275" font-size="19" fill="#b8c8dd">Text · Vision</text>
+      <text x="638" y="302" font-size="19" fill="#b8c8dd">ASR · TTS</text>
+    </g>
+    <g id="stage-native">
+      <rect x="894" y="150" width="246" height="186" rx="20" fill="#34d399" fill-opacity=".08" stroke="#34d399" stroke-opacity=".4"/>
+      <circle cx="920" cy="180" r="5" fill="#6ee7b7"/>
+      <text x="934" y="186" font-family="'Cascadia Code',Consolas,monospace" font-size="17" fill="#a7f3d0" letter-spacing="1">04 / NATIVE</text>
+      <text x="916" y="238" font-size="27" font-weight="700" fill="#f8fafc">回到原生流程</text>
+      <text x="916" y="275" font-size="19" fill="#b8c8dd">TTS 注入 · 真实录音</text>
+      <text x="916" y="302" font-size="19" fill="#b8c8dd">评分 · 评论 · 提交</text>
+    </g>
+
+    <g id="connectors" fill="none" stroke="url(#wf-line)" stroke-width="3" stroke-linecap="round">
+      <path d="M314 243 H329"/>
+      <path d="M592 243 H607"/>
+      <path d="M870 243 H885"/>
+    </g>
+    <g fill="#60a5fa">
+      <path d="M327 236 L337 243 L327 250 Z"/>
+      <path d="M605 236 L615 243 L605 250 Z"/>
+      <path d="M883 236 L893 243 L883 250 Z"/>
+    </g>
+    <circle cx="314" cy="243" r="4" fill="#22d3ee"/>
+    <circle cx="592" cy="243" r="4" fill="#60a5fa"/>
+    <circle cx="870" cy="243" r="4" fill="#a78bfa"/>
+  </g>
+
+  <g id="trust-layer" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+    <rect x="60" y="368" width="1080" height="144" rx="22" fill="#34d399" fill-opacity=".065" stroke="#34d399" stroke-opacity=".26"/>
+    <rect x="60" y="394" width="5" height="92" rx="2.5" fill="#34d399"/>
+    <text x="88" y="406" font-family="'Cascadia Code',Consolas,monospace" font-size="17" font-weight="600" fill="#6ee7b7" letter-spacing="1.6">TRUST LAYER / CHECKPOINTED BY DESIGN</text>
+    <text x="88" y="449" font-size="25" font-weight="650" fill="#ecfdf5">可恢复 · 可确认 · 不重复提交</text>
+    <text x="88" y="484" font-size="20" fill="#a7c4bb">检查点落盘 · 口语评分保底 · 可见确认按钮 · 首次成绩保护 · 角色扮演保留手动边界</text>
+  </g>
+</svg>

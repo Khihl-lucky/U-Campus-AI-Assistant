@@ -1,0 +1,15 @@
+# Internal working notes / raw research material — never part of the public package
+/开发文档.md
+/unit1-run/
+/docs-internal/
+
+# Local preview / tooling artifacts
+/.readme-preview/
+/node_modules/
+*.log
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
