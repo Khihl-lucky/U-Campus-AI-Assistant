@@ -1,18 +1,45 @@
 # 更新日志
 
-## [0.1.34] - 2026-12-19
-
-- 新增 Filament Liquid Glass 风材质升级：极光环境层 + 深玻璃主体 + 镜面/光谱边缘高光；浅色更通透、深色为烟熏玻璃 + 冷蓝发光边。
-- 标题栏 Logo 与关于弹窗品牌 Logo 更换为新的白鹅头像（内嵌 Base64，离线可用）。
-- 合并开始/停止为同一个按钮：空闲时蓝色渐变“开始”，运行中浅红玻璃“停止”；暂停按钮改为 U校园 同款琥珀 soft 样式。
-- 删除“跳过当前”按钮及其 SkipError/skipRequested/requestSkip 相关逻辑。
-- 新增右下角拖拽调整窗口大小（最小 300×340、最大视口内、持久化、双击恢复默认）并将作者信息固定在窗口底角。
-- 收起/展开改用 FLIP + Web Animations API，仅动画 transform/opacity；新增日志面板平滑折叠动画。
-- 修复多处无效 font 简写，统一按钮与输入框字体声明；顶部状态 chips、按钮/设置/日志字体尺寸与 U校园 原始设计对齐。
-
 本项目更新日志只记录脚本功能、答题流程、页面交互、稳定性与工程测试相关的技术变更。
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
+
+## [0.1.36] - 2026-12-19
+
+### Changed（无状态、页面为唯一事实来源）
+
+- `Runner.state` 改为当前页面运行期内存：`saveState()` 不再调用 `Store.saveState`，刷新/重新加载后任务进度全部从当前 DOM 重新观察。
+- 新增 `detectPageStatus()/readSubmissionReceipt()/findOwnPublishedDiscussion()`：
+  - 可见 `.course-page-tip-time` → 已提交；有可见数字 `.course-page-tip-score` → `graded`，仅时间 → `submitted_unscored`；
+  - 可见 Ant `.ant-modal-wrap + .system-info-cloud-modal + system-info-cloud-ok-button` → `pending_confirm`；隐藏 `#mark-btn-ok` 0×0 不算；
+  - 讨论只认 `.discussion-cloud-recordList-item` 内 `.mine + .delete-btn/.delete`；
+  - 口语未提交仅看当前 `.score_layout` 数值（含0）/done，空为当前题未完成；整段 oralTimed 未验证仍 ManualError。
+- `processTask` 不再读取/写入 GM `state.tasks`，旧 `graded/submitted/done_material/uncertain` 台账全部忽略；`submitTask` 用可见回执作提交后反馈，不再持久化 uncertain。
+- 口语 `persistedOralItems` 固定返回空，不再复用跨刷新分数/尝试次数；讨论发布判断改为结构化 `.mine + .delete*`。
+- Debug 导出改为运行期内存状态，不再导出旧持久任务台账。
+- `unit1-run/` 仍只读；旧 GM `unipus.ai.v1.state` 不自动删除，保留兼容备份但新逻辑完全忽略。
+
+### Tests
+
+- 新增 `tests/stateless.test.mjs` 9项；全部测试40/40通过。
+- 使用本次真实页面证据的脱敏最小DOM桩：tip-time/tip-score、仅时间无数值分、隐藏旧 mark 模板、可见 Ant 确认弹窗、本人/他人讨论评论、逐句口语当前0分。
+
+## [0.1.35] - 2026-12-19
+
+### Fixed（第一批：低争议/取证类）
+
+- `Prompts.choice` / `handleChoice`：有转写时不再丢弃 `pageText`；Prompt 同时提供 Directions/题干/选项原文与 ASR。
+- `handleShortAnswer`：textarea 回退分支回读实际写入的同一组 `inputs`，不再固定查询 `.question-inputbox-input`。
+- 图片材料：`imageDataUrls` 不再 `slice(0,4)`；任一必需图失败抛 `ManualError`；讨论/填空在模型调用前停止；补充排除词卡/空状态/emoji/词音频祖先。
+- 媒体角色：按 DOM 容器与祖先分主媒体与词发音，排除 `.word-audio/.word-item/.word-tips-wrap/.qc-abs-word-branch`；补 `.video-material-wrapper video,.question-video-player video`；有主媒体失败时不再回退词音，ASR=0。
+- `handleVocabulary` 功能关闭返回 `skipped`，不写 `done_material`。
+- README/UI 撤回“严格按当前题作答”的保证，仅声明结构/回读校验，正确性以平台判分为准。
+
+### Tests
+
+- 新增 `tests/dom-harness.mjs`（linkedom + innerText/尺寸/媒体桩/FakeClock，仅 devDependency）与 `tests/batch1.test.mjs` 14项；修复前14项均失败，修复后14/14通过；原有17/17通过；合计31/31。
+- `unit1-run/` 原始快照未修改。
+- 28/30 oralTimed 自动路线本批强制 fail-closed（不点击start、不arm、不注入TTS、不提交）；历史graded/submitted/done_material在无已核验当前完成证据前直接ManualError，不自动跳过/重做/清除/重交。30点击后、已评分重进、真实小结页、真实视觉填空正例/阈值、账号班级稳定selector仍列为证据缺口，等待快照，不做猜测。
 
 ## [0.1.23] - 2026-12-18
 

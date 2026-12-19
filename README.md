@@ -108,6 +108,7 @@
 - 修复后：同一句录音回放包含完整句首/句尾，转写与原文一致；第 1 句评分由 **86 → 97**、完整度 **100**。
 - 原先长期只有 **73–77** 分的第 5 句，修复完整音频后评分 **96**、完整度 **100**。
 - 自动评分是机器评测，结果仍会随 TTS 音色、语速与页面评测波动，不保证每句都达到某一分数。
+- **校验边界（v0.1.35 起明确撤回旧声明）**：脚本的结构校验、写入回读和提交确认只能证明 JSON/答案数量/字母范围/字符上限/DOM 回写一致，不能证明语义上一定答对当前题目；脚本不承诺“严格按当前页面题目作答”，最终正确性以平台判分为准。`summaryActive()` 等完成态 selector 在真实小结页快照验证前不用于历史状态自动跳过或自动重做。
 
 ## 三种提交模式
 
@@ -178,11 +179,17 @@ API Key 仅通过 `GM_getValue/GM_setValue` 保存到脚本管理器存储；日
 # 语法检查
 node --check .\unipus-ai-assistant.user.js
 
-# 纯逻辑自动测试（当前 17 项）
-node .\tests\core.test.mjs
+# 仅测试开发依赖（linkedom 不进入用户脚本）
+npm install
+
+# 原有17项结构/纯函数 + 第一批14项取证 + 9项无状态页面状态回归 = 40项
+npm test
 ```
 
-`tests/core.test.mjs` 覆盖：无 DOM 求值、Runner 默认设置/日志脱敏、版本比较、更新端点择优与真实仓库更新源配置、模型 JSON 容错、选择/填空校验、图片题干填空的视觉分支契约、WAV 编码与 16k 重采样切片、当前页面起点映射、提交确认框兼容、每日弹窗门控、名单解析与资源 URL 生成。
+`tests/core.test.mjs` 是原有17项结构/纯函数基线。`tests/batch1.test.mjs` 新增第一批14项回归：选择 Prompt 同时保留 Directions 与转写、textarea 同组回读、5张材料图不截断、缺图 ManualError、讨论/填空缺图不调用模型、02/33/15装饰图排除、04角色（1主音+5词发音）、15视频主角色、主媒体失败不回退词音ASR=0、vocab关闭只skipped、10/02/30/05/29/00/21路由守卫、28/30 oralTimed直接ManualError且不click/arm/注入/提交、历史graded/submitted/done_material无已核验当前证据直接ManualError。  
+`tests/dom-harness.mjs` 仅测试使用：用 linkedom 载入只读真实快照，并补 `innerText` 近似、`getBoundingClientRect`、最小 AudioContext/MediaRecorder 桩与 FakeClock。`unit1-run/` 是原始证据，不会被测试写入。
+
+v0.1.36 起任务状态不再持久化：`Runner.state` 仅本次页面加载的内存；刷新即重新从当前 DOM 判断。`tests/stateless.test.mjs` 覆盖可见提交回执（有分数/无分数）、隐藏模板与可见 Ant 确认弹窗、本人讨论评论、逐句口语当前分数、旧 GM 状态被忽略、页面回执优先、无 GM 写入。
 
 `tests/serve.mjs` 是仅本机回环的烟雾测试静态服务器（默认端口 8766），用于把工作区脚本临时加载到已登录页面，不会自动部署到生产脚本管理器。
 
