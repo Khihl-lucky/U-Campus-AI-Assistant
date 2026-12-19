@@ -182,14 +182,18 @@ node --check .\unipus-ai-assistant.user.js
 # 仅测试开发依赖（linkedom 不进入用户脚本）
 npm install
 
-# 原有17项结构/纯函数 + 第一批14项取证 + 9项无状态页面状态回归 = 40项
+# 原有17项结构/纯函数 + 第一批14项取证 + 9项无状态 + 6项oralTimed + 6项开发者调试 = 52项
 npm test
 ```
 
-`tests/core.test.mjs` 是原有17项结构/纯函数基线。`tests/batch1.test.mjs` 新增第一批14项回归：选择 Prompt 同时保留 Directions 与转写、textarea 同组回读、5张材料图不截断、缺图 ManualError、讨论/填空缺图不调用模型、02/33/15装饰图排除、04角色（1主音+5词发音）、15视频主角色、主媒体失败不回退词音ASR=0、vocab关闭只skipped、10/02/30/05/29/00/21路由守卫、28/30 oralTimed直接ManualError且不click/arm/注入/提交、历史graded/submitted/done_material无已核验当前证据直接ManualError。  
+`tests/core.test.mjs` 是原有17项结构/纯函数基线。`tests/batch1.test.mjs` 新增第一批14项回归：选择 Prompt 同时保留 Directions 与转写、textarea 同组回读、5张材料图不截断、缺图 ManualError、讨论/填空缺图不调用模型、02/33/15装饰图排除、04角色（1主音+5词发音）、15视频主角色、主媒体失败不回退词音ASR=0、vocab关闭只skipped、10/02/30/05/29/00/21路由守卫、28/30 oralTimed由 `.abs-direction` 判型（v0.1.37已启用自动流程并另设oral-timed测试）、旧GM状态被忽略。  
 `tests/dom-harness.mjs` 仅测试使用：用 linkedom 载入只读真实快照，并补 `innerText` 近似、`getBoundingClientRect`、最小 AudioContext/MediaRecorder 桩与 FakeClock。`unit1-run/` 是原始证据，不会被测试写入。
 
 v0.1.36 起任务状态不再持久化：`Runner.state` 仅本次页面加载的内存；刷新即重新从当前 DOM 判断。`tests/stateless.test.mjs` 覆盖可见提交回执（有分数/无分数）、隐藏模板与可见 Ant 确认弹窗、本人讨论评论、逐句口语当前分数、旧 GM 状态被忽略、页面回执优先、无 GM 写入。
+
+v0.1.37 已根据真实28/30页面采样启用 oralTimed：28短文朗读数字分按保底，30图表陈述只返回 `done` 并视为平台接受；`.abs-direction` 决定图表/朗读，不用图片数量。`tests/oral-timed.test.mjs` 覆盖 prepare→arm→start→录音阶段→结果→提交顺序、30 done直接提交、28低分重录、短文边界缺失转人工、已提交回执优先。
+
+v0.1.38 在“节奏与调试”增加默认关闭的开发者选项 **重做已提交题目（仅调试）**（`devRedoSubmitted`）：开启后忽略提交时间回执导致的整题跳过，允许再作答/录音；不会清除或修改平台成绩。可见提交确认弹窗、缺图、口语失败等安全边界仍生效；提交回读只接受与旧回执不同的新提交时间/成绩，旧回执不会被当成本次成功。`tests/dev-redo.test.mjs` 覆盖默认关闭、开启后重做、不绕过待确认、oralTimed复做、旧回执基线、设置项存在。
 
 `tests/serve.mjs` 是仅本机回环的烟雾测试静态服务器（默认端口 8766），用于把工作区脚本临时加载到已登录页面，不会自动部署到生产脚本管理器。
 

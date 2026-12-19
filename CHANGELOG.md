@@ -4,6 +4,37 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [0.1.38] - 2026-12-19
+
+### Added（开发者调试重做）
+
+- `DEFAULT_SETTINGS.devRedoSubmitted=false`；UI“节奏与调试”新增复选项 **重做已提交题目（仅调试）**，明确提示不改变平台首次成绩，建议配合“演练”模式。
+- 开启后 `processTask` 遇到可见 `.course-page-tip-time` 回执不再整题跳过，记录警告并继续按当前题型处理；`handleOralTimed` 同样不再因旧回执提前返回。
+- 不绕过可见待确认弹窗/缺图/模型或口语失败等停止边界；不写/不清除 GM 旧任务状态。
+- `submitTask` 记录点击前旧回执为基线，只接受提交时间/分数/状态发生变化的新回执；旧回执不被当成本次成功，超时仅停止不重提。
+
+### Tests
+
+- 新增 `tests/dev-redo.test.mjs` 6项；全量52/52通过。
+
+## [0.1.37] - 2026-12-19
+
+### Added（oralTimed真实时序启用）
+
+- 真实浏览器采样28短文朗读、30图表陈述：点击 `.button-start` → `.count-down-time` 00:45 准备 → 自动进入 `.ucomp-recorder`/`.button-record` + 01:00 录音 → 自动停止 → `.score_layout` 结果。
+- 28短读返回数字评分，按 `oralMinScore`（默认80）达标或重录；30图表陈述只返回 `done`，`done`即平台接受本次作答，不再比较数字保底、不循环重录。
+- `detectPageStatus` 取消 oralTimed 一律 manual：有回执仍最高优先跳过；未提交有当前分数/done → `oral_in_progress`；空 → `fresh_question`。
+- `detectKind` 用 `.abs-direction` 文本区分 oralTimed 与 oralPersonal，录音后 `.button-start` 消失仍能识别 oralTimed。
+- `timedSpeechPlan()` 由 `.abs-direction` 判型：28适配“read aloud a short passage + 45 seconds to go over the passage + one minute to read it aloud”，30适配describe/analyze graph/chart/table…；无法判定则 ManualError，不猜图片数量。
+- `prepareTimedSpeech` 用 `timedSpeechPlan().chart` 判图表/朗读；`extractPassage` 不再取最长行，找不到 `Now here is the passage … start` 边界直接 ManualError。
+- `waitTimedRecorderStage` 要求先见到 `.count-down-time` 再见到 `.ucomp-recorder/.record-icon.button-record`，准备期超时抛错并 disarm；记录阶段等待上限按 prepare+speak+评测余量推导。
+- 已提交回执始终优先：已提交页重录时旧 `.course-page-tip-time` 仍可见，脚本不会进入 oralTimed。
+
+### Tests
+
+- 新增 `tests/oral-timed.test.mjs` 6项：30 done直接提交、fresh30 prepare→arm→click→wait→disarm→submit、fresh28达保底提交、28低分重录、extractPassage边界、已提交回执优先。
+- 全量46/46通过。
+
 ## [0.1.36] - 2026-12-19
 
 ### Changed（无状态、页面为唯一事实来源）

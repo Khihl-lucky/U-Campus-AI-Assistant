@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         U校园AI助手（DeepSeek 全栈）
 // @namespace    https://github.com/Khihl-lucky/U-Campus-AI-Assistant
-// @version      0.1.36
+// @version      0.1.38
 // @description  为 U校园 AI 版课程打造的 DeepSeek 答题助手：自动遍历目录、文本/视觉解题、ASR 听力转写、TTS 口语作答、界面液态玻璃浮窗与多端点更新检查。
 // @author       Khihl
 // @license      GPL-3.0-or-later
@@ -34,8 +34,8 @@
    * 0. 元数据与通用工具
    * ========================================================================== */
   const SCRIPT_NAME = 'U校园AI助手';
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '0.1.36';
-  const BUILD = '20261219T1543';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '0.1.38';
+  const BUILD = '20261219T1616';
   const W = (typeof unsafeWindow !== 'undefined' ? unsafeWindow : (typeof window !== 'undefined' ? window : globalThis));
   const ROOT = (typeof document !== 'undefined' ? document : null);
   const NS = 'unipus.ai.v1';
@@ -63,6 +63,7 @@
     requestIntervalMs: 250,
     questionDelayMs: 800,
     debug: false,
+    devRedoSubmitted: false,         // developer only: ignore visible submission receipt and redo current task; never changes platform first score
     boxPos: null,
     boxSize: null,
     boxCollapsed: false,
@@ -1320,6 +1321,7 @@
                 <label class="set"><span class="set-label">API 最小间隔（秒）</span><input class="uai-input small" id="cfgRequestInterval" type="number" min="0" max="60" step="0.1"></label>
                 <label class="set"><span class="set-label">题间等待（毫秒）</span><input class="uai-input small" id="cfgQuestionDelay" type="number" min="100" max="10000" step="100"></label>
                 <label class="set"><span class="set-label">记录调试信息</span><input class="toggle" type="checkbox" id="cfgDebug"></label>
+                <label class="set" title="仅开发者调试：忽略页面上的提交时间/提交回执，允许再次作答/录音。不会清除或修改平台首次成绩；建议配合提交模式“演练”观察。默认关闭。"><span class="set-label">重做已提交题目（仅调试）<span class="set-hint">不改变平台成绩</span></span><input class="toggle" type="checkbox" id="cfgDevRedoSubmitted"></label>
                 <div class="set-actions"><button class="btn" id="exportDebugBtn" type="button">导出调试包</button><button class="btn" id="clearDebugBtn" type="button">清空调试</button></div>
               </div>
             </div>
@@ -1362,7 +1364,7 @@
       this.$('#clearDebugBtn').addEventListener('click', () => { ui.app.debugLog = []; ui.log('调试缓冲已清空', 'muted'); });
       this.$('#footerQr').addEventListener('click', () => { if (ui._sponsorQrState === 'error') ui.loadSponsorAssets(true); });
       const save = () => ui.applyFormToSettings();
-      ['#cfgBaseUrl', '#cfgTextModel', '#cfgVisionModel', '#cfgVoice', '#cfgScope', '#cfgSubmitMode', '#cfgRequestInterval', '#cfgQuestionDelay', '#cfgDebug', '#cfgEnableOral', '#cfgOralMinScore', '#cfgOralMaxAttempts', '#cfgEnableDiscussion', '#cfgStudyVocabulary'].forEach(id => ui.$(id).addEventListener('change', save));
+      ['#cfgBaseUrl', '#cfgTextModel', '#cfgVisionModel', '#cfgVoice', '#cfgScope', '#cfgSubmitMode', '#cfgRequestInterval', '#cfgQuestionDelay', '#cfgDebug', '#cfgDevRedoSubmitted', '#cfgEnableOral', '#cfgOralMinScore', '#cfgOralMaxAttempts', '#cfgEnableDiscussion', '#cfgStudyVocabulary'].forEach(id => ui.$(id).addEventListener('change', save));
       ui.$('#cfgApiKey').addEventListener('change', e => { const v = e.target.value.trim(); Store.setApiKey(v); ui.updateStatus(); ui.app.log(v ? 'API 密钥已保存（仅脚本存储）' : 'API 密钥已清空', v ? 'success' : 'warn'); });
       this.bindDrag();
       this.bindResize();
@@ -1568,7 +1570,7 @@
       this.$('#cfgVoice').value = s.voice; this.$('#cfgScope').value = s.scope; this.$('#cfgSubmitMode').value = s.submitMode;
       this.$('#cfgRequestInterval').value = String(Utils.clamp(Number(s.requestIntervalMs) / 1000, 0, 60));
       this.$('#cfgQuestionDelay').value = String(s.questionDelayMs);
-      [['#cfgEnableOral','enableOral'],['#cfgEnableDiscussion','enableDiscussion'],['#cfgStudyVocabulary','studyVocabulary'],['#cfgDebug','debug']].forEach(([id,k]) => { this.$(id).checked = !!s[k]; });
+      [['#cfgEnableOral','enableOral'],['#cfgEnableDiscussion','enableDiscussion'],['#cfgStudyVocabulary','studyVocabulary'],['#cfgDebug','debug'],['#cfgDevRedoSubmitted','devRedoSubmitted']].forEach(([id,k]) => { this.$(id).checked = !!s[k]; });
       this.$('#cfgOralMinScore').value = String(Utils.clamp(Utils.int(s.oralMinScore, 80), 0, 100));
       this.$('#cfgOralMaxAttempts').value = String(Utils.clamp(Utils.int(s.oralMaxAttempts, 5), 0, 50));
     }
@@ -1578,7 +1580,7 @@
       s.voice = this.$('#cfgVoice').value; s.scope = this.$('#cfgScope').value; s.submitMode = this.$('#cfgSubmitMode').value;
       s.requestIntervalMs = Math.round(Utils.clamp(parseFloat(this.$('#cfgRequestInterval').value) || 0, 0, 60) * 1000);
       s.questionDelayMs = Math.round(Utils.clamp(parseInt(this.$('#cfgQuestionDelay').value, 10) || 800, 100, 10000));
-      s.enableOral = this.$('#cfgEnableOral').checked; s.oralMinScore = Utils.clamp(Utils.int(this.$('#cfgOralMinScore').value, 80), 0, 100); s.oralMaxAttempts = Utils.clamp(Utils.int(this.$('#cfgOralMaxAttempts').value, 5), 0, 50); s.enableDiscussion = this.$('#cfgEnableDiscussion').checked; s.studyVocabulary = this.$('#cfgStudyVocabulary').checked; s.debug = this.$('#cfgDebug').checked;
+      s.enableOral = this.$('#cfgEnableOral').checked; s.oralMinScore = Utils.clamp(Utils.int(this.$('#cfgOralMinScore').value, 80), 0, 100); s.oralMaxAttempts = Utils.clamp(Utils.int(this.$('#cfgOralMaxAttempts').value, 5), 0, 50); s.enableDiscussion = this.$('#cfgEnableDiscussion').checked; s.studyVocabulary = this.$('#cfgStudyVocabulary').checked; s.debug = this.$('#cfgDebug').checked; s.devRedoSubmitted = this.$('#cfgDevRedoSubmitted').checked;
       Store.saveSettings(s); this.updateStatus();
     }
     updateStatus() {
@@ -2166,6 +2168,11 @@
     if (main.querySelector('.question-common-abs-choice')) return 'choice';
     if (main.querySelector('.question-inputbox textarea, textarea.question-inputbox-input, .question-inputbox-input')) return 'shortAnswer';
     if (main.querySelector('.question-vocabulary')) return 'vocabulary';
+    // oralTimed survives after the first take: .button-start disappears but p-oral-personal-state remains.
+    // Use the verified Directions wording instead of button-start presence.
+    const timedDir = Utils.oneLine((main.querySelector('.abs-direction') || {}).innerText || '');
+    if (/read aloud a short passage/i.test(timedDir) && /45 seconds to go over the passage/i.test(timedDir) && /one minute to read it aloud/i.test(timedDir)) return 'oralTimed';
+    if (/\b(describe|analy[sz]e|interpret|explain)\b[\s\S]{0,100}\b(chart|graph|table|figure|diagram)\b/i.test(timedDir) || /\b(chart|graph)\b[\s\S]{0,60}\b(present|describe|talk about)\b/i.test(timedDir)) return 'oralTimed';
     if (main.querySelector('.p-oral-personal-state .button-start, .oral-personal-state .button-start')) return 'oralTimed';
     if (main.querySelector('.oral-personal-state-wrapper, .oral-personal-state__reply, .p-oral-personal-state')) return 'oralPersonal';
     if (main.querySelector('video, audio, .text-material-wrapper, .component-htmlview')) return 'material';
@@ -2211,8 +2218,7 @@
       if (findOwnPublishedDiscussion(main)) return { status: 'published_discussion', kind, evidence: 'own-comment-mine-delete' };
       return { status: 'fresh_question', kind };
     }
-    if (kind === 'oralTimed') return { status: 'manual_required', kind, reason: 'oralTimed_after_start_unverified' };
-    if (kind === 'oralPersonal' || kind === 'sentenceRecord') {
+    if (kind === 'oralPersonal' || kind === 'sentenceRecord' || kind === 'oralTimed') {
       const scores = qsa('.score_layout', main).map(e => Utils.oneLine(e.innerText || '')).filter(x => x && (/^\d+(?:\.\d+)?$/.test(x) || /^done$/i.test(x)));
       if (scores.length) return { status: 'oral_in_progress', kind, scores };
       return { status: 'fresh_question', kind };
@@ -2409,9 +2415,12 @@
         throw new ManualError('页面正停在提交确认弹窗（尚未完成提交）；脚本不会重新点提交或把底层题面当新题，请先人工确认。');
       }
       if (pageState.status === 'graded' || pageState.status === 'submitted_unscored') {
-        this.state.tasks[key] = { meta, status: pageState.status, score: pageState.score, when: Date.now() };
-        this.log('当前页面已有平台提交回执' + (pageState.score != null ? '（提交平均分 ' + pageState.score + '）' : '（仅有提交时间）') + '：' + meta.taskTitle + '，不重做、不重提。', 'lime');
-        return;
+        if (!Store.getSettings().devRedoSubmitted) {
+          this.state.tasks[key] = { meta, status: pageState.status, score: pageState.score, when: Date.now() };
+          this.log('当前页面已有平台提交回执' + (pageState.score != null ? '（提交平均分 ' + pageState.score + '）' : '（仅有提交时间）') + '：' + meta.taskTitle + '，不重做、不重提。', 'lime');
+          return;
+        }
+        this.log('开发者调试：重做已提交题目已开启，忽略当前提交时间回执继续作答/录音；不会清除或修改平台首次成绩。', 'warn');
       }
       if (pageState.status === 'published_discussion') {
         this.state.tasks[key] = { meta, status: 'submitted', note: 'own discussion comment observed in current DOM', when: Date.now() };
@@ -2524,6 +2533,7 @@
         if (!ok) return { status: 'previewed', preview: previewText };
       }
       await this.checkpoint();
+      const previousReceipt = readSubmissionReceipt();
       const submit = findPageButton('提交');
       if (!submit) throw new Error('找不到页面提交按钮');
       this.log('格式、答案范围与页面回读校验通过；语义正确性无法由脚本保证，最终以平台判分为准。', 'info');
@@ -2534,7 +2544,11 @@
       // Post-click platform receipt only. Stateless: no GM task state is written.
       for (let i = 0; i < 100; i++) {
         const receipt = readSubmissionReceipt();
-        if (receipt) {
+        const isFreshReceipt = receipt && (!previousReceipt
+          || receipt.timeText !== previousReceipt.timeText
+          || receipt.scoreText !== previousReceipt.scoreText
+          || receipt.status !== previousReceipt.status);
+        if (isFreshReceipt) {
           if (receipt.score != null) this.log('平台回执：提交平均分 ' + receipt.score + ' 分。', receipt.score === 100 ? 'success' : 'warn');
           else this.log('平台回执：已提交（仅显示提交时间，暂无/无数值分数）。', 'success');
           return { status: receipt.score != null ? 'graded' : 'submitted', score: receipt.score, receipt, preview: previewText };
@@ -2542,7 +2556,9 @@
         await Utils.sleep(250);
       }
       // Same-run stop only; do not persist uncertain to GM. After refresh, re-observe page receipt/form.
-      throw new UncertainError('提交后没有检测到可见平台回执；可能网络较慢或页面状态不明。本次运行停止且不会自动重试提交，请刷新后人工检查当前页面。');
+      throw new UncertainError(previousReceipt
+        ? '提交后没有检测到与旧回执不同的新平台回执（旧提交时间/成绩未被当作本次成功）；本次运行停止且不会自动重提，请刷新后人工检查当前页面。'
+        : '提交后没有检测到可见平台回执；可能网络较慢或页面状态不明。本次运行停止且不会自动重试提交，请刷新后人工检查当前页面。');
     }
     async handleChoice(meta, main) {
       const groups = qsa('.question-common-abs-choice', main).map((g, i) => ({
@@ -2973,9 +2989,8 @@
       const raw = main.innerText || '';
       let m = raw.match(/Now here is the passage\.?\s*([\s\S]*?)(?:\n\s*start\s*)$/i);
       if (m && m[1].trim().length > 30) return Utils.oneLine(m[1]);
-      const lines = raw.split('\n').map(x => Utils.oneLine(x)).filter(Boolean);
-      const filtered = lines.filter(x => !/^(Directions:|In this task|start$)/i.test(x));
-      return filtered.sort((a, b) => b.length - a.length)[0] || '';
+      // v0.1.37: do not guess "longest line" (it may be Directions/options). Require the explicit passage boundary.
+      throw new ManualError('无法从页面定位短文朗读正文（未找到 Now here is the passage … start 边界）；已停止，不生成稿、不录音。');
     }
     async imageDataUrls(main) {
       // v0.1.35: never silently truncate or send a partial required material set.
@@ -2999,9 +3014,29 @@
       }
       return out;
     }
+    timedSpeechPlan(main) {
+      const dir = Utils.oneLine((main.querySelector('.abs-direction') || {}).innerText || '');
+      if (/\b(describe|analy[sz]e|interpret|explain)\b[\s\S]{0,100}\b(chart|graph|table|figure|diagram)\b/i.test(dir)
+        || /\b(chart|graph)\b[\s\S]{0,60}\b(present|describe|talk about)\b/i.test(dir)) return { chart: true, prepareSec: 45, speakSec: 60, dir };
+      if (/read aloud a short passage/i.test(dir) && /45 seconds to go over the passage/i.test(dir) && /one minute to read it aloud/i.test(dir)) return { chart: false, prepareSec: 45, speakSec: 60, dir };
+      throw new ManualError('无法从 .abs-direction 判定整段口语类型/限时；已停止，不点击 start、不注入 TTS。');
+    }
+    async waitTimedRecorderStage(main, plan) {
+      const deadline = Date.now() + Math.max(5000, plan.prepareSec * 1000 + 10000);
+      let sawCountdown = false;
+      while (Date.now() < deadline) {
+        await this.checkpoint();
+        const clock = main.querySelector('.count-down-time');
+        if (clock && isVisibleElement(clock)) sawCountdown = true;
+        const rec = main.querySelector('.ucomp-recorder, .record-icon.button-record');
+        if (sawCountdown && rec && isVisibleElement(rec)) return true;
+        await Utils.sleep(250);
+      }
+      throw new Error('等待整段口语自动进入录音阶段超时（准备倒计时/录音组件未出现）；已 disarm，不继续等待、不提交。');
+    }
     async prepareTimedSpeech(main) {
       const settings = Store.getSettings(), pageText = Utils.norm(main.innerText);
-      const imageUrls = collectImageUrls(main), isChart = imageUrls.length > 0;
+      const plan = this.timedSpeechPlan(main), isChart = plan.chart;
       if (isChart) {
         const images = await this.imageDataUrls(main); if (!images.length) throw new Error('图表题没有取得可用图片');
         this.ui.thinking(true, '视觉模型分析图表中…');
@@ -3033,23 +3068,21 @@
     }
     async handleOralTimed(meta, main) {
       if (!Store.getSettings().enableOral) { this.log('口语功能已关闭，跳过整段朗读/陈述。', 'warn'); return { status: 'skipped' }; }
-      // v0.1.35 fail-closed: unit1-run has NO after-start HTML/DOM snapshots for 28 or 30 (28 is text only).
-      // Do not click start, do not arm the virtual mic, do not inject TTS until real after-start snapshots are captured and verified.
-      throw new ManualError('整段限时口语（oralTimed，如28短文朗读/30图表陈述）缺少已验证的点击后页面状态快照；当前版本不自动点击 start、不 arm、不注入 TTS，请人工完成。');
+      if (!Store.getSettings().devRedoSubmitted && readSubmissionReceipt()) return { status: 'submitted', note: 'receipt already visible; oralTimed not started' };
       const floor = this.oralFloor(), maxAttempts = this.oralMaxAttempts();
       const preferred = Store.getSettings().voice || 'stella', alt = this.alternateVoice(preferred);
       const items = this.persistedOralItems(meta);
       let item = items[0] || null;
       const domResult = this.oralResult(), domNum = /^\d+(\.\d+)?$/.test(domResult) ? Number(domResult) : null;
       let result = '';
-      // 已完成的整段口语：非数值 done，或已有/记录分数达到保底分，直接进入提交，不再浪费 TTS/录音。
-      if (domResult === 'done' || (item && item.score === 'done')) {
+      // v0.1.37 evidence: 30 chart presentation only returns "done"; done means platform accepted this attempt.
+      // 28 passage reading returns numeric score(s) and is compared with oralMinScore.
+      if (domResult === 'done') {
         result = 'done'; items[0] = { score: 'done', voice: item && item.voice || preferred, skipped: true, passed: true };
-        this.log('整段口语已有结果 done（无数值评分），直接跳过重录。', 'lime'); this.saveOralProgress(meta, items, 'oralTimed');
-      } else if ((domNum != null && domNum >= floor) || (domNum == null && item && typeof item.score === 'number' && item.score >= floor)) {
-        const passedScore = domNum != null ? domNum : item.score;
-        result = String(passedScore); items[0] = { score: passedScore, voice: item && item.voice || preferred, skipped: true, passed: true };
-        this.log('整段口语已有评分 ' + passedScore + ' ≥ 保底 ' + floor + '，直接跳过重录并进入提交。', 'lime'); this.saveOralProgress(meta, items, 'oralTimed');
+        this.log('整段口语当前结果为 done（30图表陈述固定 done），本轮作答已被接受，不重录，进入提交。', 'lime');
+      } else if (domNum != null && domNum >= floor) {
+        result = String(domNum); items[0] = { score: domNum, voice: item && item.voice || preferred, skipped: true, passed: true };
+        this.log('整段口语当前已有评分 ' + domNum + ' ≥ 保底 ' + floor + '，不重录，进入提交。', 'lime');
       }
       let prepared = null;
       if (!result) {
@@ -3073,12 +3106,20 @@
           if (!directRetry) {
             // 全新任务：点击 start → 45 秒准备 → 自动录音/自动停止。
             const startBtn = main.querySelector('.button-start'); if (!startBtn) throw new Error('找不到开始按钮');
+            const timedPlan = this.timedSpeechPlan(main);
             this.injector.arm();
             try {
               startBtn.click(); await Utils.sleep(1200); await this.checkpoint();
-              this.log('准备倒计时已开始；等待自动录音与上传评分（约 ' + Math.round(45 + take.duration + 15) + ' 秒）…', 'muted');
-              for (let i = 0; i < 640; i++) { await Utils.sleep(250); if (this._stopToken) throw new StopError(); raw = this.oralResult(); if (raw) break; }
-              if (!raw) throw new Error('计时任务结束后没有检测到评分或 done');
+              this.log('准备倒计时已开始；等待页面自动进入录音组件…', 'muted');
+              await this.waitTimedRecorderStage(main, timedPlan);
+              this.log('检测到录音阶段（.ucomp-recorder/.button-record 出现）；等待页面自动停止与结果（上限约 ' + timedPlan.speakSec + ' 秒 + 评测余量）…', 'muted');
+              const maxWaitMs = (timedPlan.prepareSec + timedPlan.speakSec) * 1000 + 30000 + 5000;
+              const started = Date.now();
+              for (;;) {
+                await Utils.sleep(250); if (this._stopToken) throw new StopError();
+                raw = this.oralResult(); if (raw) break;
+                if (Date.now() - started > maxWaitMs) throw new Error('整段口语等待结果超时（含准备/录音/评测余量 ' + maxWaitMs + 'ms）；已 disarm，不继续注入、不提交。');
+              }
             } finally { this.injector.disarm(); }
           } else {
             // 已有一次录音结果时，页面显示麦克风按钮，点击即可直接重录（无需再等 45 秒准备）。
@@ -3094,7 +3135,7 @@
           } else {
             item = { score: raw, voice: take.voice || preferred, attempts: ((item && item.attempts) || 0) + 1, passed: true, at: Date.now() };
             items[0] = item; this.saveOralProgress(meta, items, 'oralTimed');
-            passed = true; result = raw; this.log('整段口语返回 done（无数值评分），视为完成。', 'success'); break;
+            passed = true; result = raw; this.log('整段口语返回 done（30图表陈述固定 done），平台接受本次录音，进入提交。', 'success'); break;
           }
         }
         if (!passed) throw new Error('整段口语连续 ' + maxAttempts + ' 次未达到保底分 ' + floor + '；已暂停且未提交。下次开始会在已有录音基础上继续重录。');

@@ -184,29 +184,16 @@ test('routing correction guards: 10 fillBlank, 02 vocabulary, 30 oralTimed, 05/2
   }
 });
 
-test('all oralTimed (28/30) fail closed: no start click, no arm, no TTS injection, no submission', async () => {
-  // 30: real snapshot. 28 has only text in unit1-run, so a minimal same-route button-start fixture represents it.
-  const fixtures = [
-    { name: '30-real', env: snapshotEnv('30-further-speaking-task3.html') },
-    { name: '28-minimal', env: createScriptEnv({ html: `<html><body><main><div class="abs-direction"><span class="title">Directions:</span><div class="component-htmlview content"><p>In this task, you are to read aloud a short passage. You will have 45 seconds to go over the passage and one minute to read it aloud.</p></div></div><div class="p-oral-personal-state"><div class="oral-personal-state-sentence-container"><div class="component-htmlview"><p>Collaboration technology has been around for many years.</p></div></div><div class="p-oral-personal-state-button"><div class="button-start"><span>start</span></div></div></div></main></body></html>` }) },
-  ];
-  for (const { name, env } of fixtures) {
-    const main = mainOf(env);
-    assert.equal(env.I.detectKind(main), 'oralTimed', name);
-    const calls = { prepare: 0, arm: 0, click: 0, submit: 0 };
-    let started = false;
-    const start = main.querySelector('.button-start');
-    if (start) start.addEventListener('click', () => { calls.click++; started = true; });
-    const app = quietRunner(env, {
-      oralResult: () => started ? '80' : '',
-      prepareTimedSpeech: async () => { calls.prepare++; return { synth: { duration: 1 }, script: 'x', chart: false }; },
-      submitTask: async () => { calls.submit++; return { status: 'submitted', score: 80 }; },
-      injector: { arm: () => { calls.arm++; }, disarm: () => {}, waitPlaybackStart: async () => 'test', loadWav: async () => 1, ensureContext: async () => {} },
-      ttForScript: async () => { throw new Error('tts must not run'); },
-    });
-    await assert.rejects(() => app.handleOralTimed({ title: 'timed', key: 'k' }, main), err => err.name === 'ManualError', name);
-    assert.deepEqual(calls, { prepare: 0, arm: 0, click: 0, submit: 0 }, name);
-  }
+test('oralTimed enabled: 28 reading identified as non-chart, 30 graph identified as chart from .abs-direction', () => {
+  const env28 = createScriptEnv({ html: `<html><body><main><div class="abs-direction">In this task, you are to read aloud a short passage. You will have 45 seconds to go over the passage and one minute to read it aloud. Now here is the passage.</div><div class="p-oral-personal-state"><div class="button-start"></div></div></main></body></html>` });
+  assert.equal(env28.I.detectKind(mainOf(env28)), 'oralTimed');
+  const app28 = quietRunner(env28);
+  assert.deepEqual(JSON.parse(JSON.stringify(app28.timedSpeechPlan(mainOf(env28)))), { chart: false, prepareSec: 45, speakSec: 60, dir: 'In this task, you are to read aloud a short passage. You will have 45 seconds to go over the passage and one minute to read it aloud. Now here is the passage.' });
+  const env30 = snapshotEnv('30-further-speaking-task3.html');
+  const app30 = quietRunner(env30);
+  assert.equal(env30.I.detectKind(mainOf(env30)), 'oralTimed');
+  const plan30 = app30.timedSpeechPlan(mainOf(env30));
+  assert.equal(plan30.chart, true); assert.equal(plan30.prepareSec, 45); assert.equal(plan30.speakSec, 60);
 });
 
 test('historical GM task state is ignored; fresh current DOM is processed and GM state is not rewritten', async () => {

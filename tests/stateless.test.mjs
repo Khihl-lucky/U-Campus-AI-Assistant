@@ -55,14 +55,15 @@ test('page status: sentenceRecord unsubmitted reads current scores from .score_l
   assert.equal(fresh.I.detectPageStatus(mainOf(fresh)).status, 'fresh_question');
 });
 
-test('page status: real snapshots 05/29 fresh oralPersonal, 30 manual_required, 00/21 material; no persisted input needed', () => {
+test('page status: real snapshots 05/29 fresh oralPersonal, 30 enabled fresh oralTimed, 00/21 material; no persisted input needed', () => {
   for (const name of ['05-e1-after.html', '29-further-speaking-task2.html']) {
     const env = snapshotEnv(name);
     const st = env.I.detectPageStatus(mainOf(env));
     assert.equal(st.status, 'fresh_question', name); assert.equal(st.kind, 'oralPersonal', name);
   }
   let env = snapshotEnv('30-further-speaking-task3.html');
-  assert.equal(env.I.detectPageStatus(mainOf(env)).status, 'manual_required');
+  let st30 = env.I.detectPageStatus(mainOf(env));
+  assert.equal(st30.status, 'fresh_question'); assert.equal(st30.kind, 'oralTimed');
   for (const name of ['00-objectives.html', '21-project.html']) {
     env = snapshotEnv(name);
     const st = env.I.detectPageStatus(mainOf(env));

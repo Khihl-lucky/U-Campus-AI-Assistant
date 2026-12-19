@@ -1,10 +1,10 @@
 {
   "name": "unipus-ai-assistant-local",
   "private": true,
-  "version": "0.1.36",
+  "version": "0.1.38",
   "description": "Local test harness dependencies for the U校园 userscript. Dev-only; not bundled.",
   "scripts": {
-    "test": "node --test tests/core.test.mjs tests/batch1.test.mjs tests/stateless.test.mjs"
+    "test": "node --test tests/core.test.mjs tests/batch1.test.mjs tests/stateless.test.mjs tests/oral-timed.test.mjs tests/dev-redo.test.mjs"
   },
   "devDependencies": {
     "linkedom": "^0.18.12"
