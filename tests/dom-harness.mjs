@@ -104,7 +104,7 @@ export function createScriptEnv({ html, scriptPath = SCRIPT_PATH, url } = {}) {
     console, URL, URLSearchParams, TextEncoder, TextDecoder, Blob, Uint8Array, ArrayBuffer, DataView,
     setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask,
     document: doc, window: win, unsafeWindow: win,
-    GM_info: { script: { version: '0.1.38' } },
+    GM_info: { script: { version: '0.1.41' } },
     GM_getValue: (k, d) => gmStore.has(k) ? gmStore.get(k) : d,
     GM_setValue: (k, v) => { gmStore.set(k, String(v)); },
     GM_xmlhttpRequest: () => ({ abort() {}, promise: Promise.reject(new Error('network disabled in tests')) }),

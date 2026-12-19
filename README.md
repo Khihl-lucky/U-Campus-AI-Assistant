@@ -182,7 +182,7 @@ node --check .\unipus-ai-assistant.user.js
 # 仅测试开发依赖（linkedom 不进入用户脚本）
 npm install
 
-# 原有17项结构/纯函数 + 第一批14项取证 + 9项无状态 + 6项oralTimed + 6项开发者调试 = 52项
+# 原有17项 + 第一批14项 + 无状态9项 + oralTimed6项 + 开发者调试6项 + 看图说话5项 + TTS文本清洗7项 = 64项
 npm test
 ```
 
@@ -194,6 +194,12 @@ v0.1.36 起任务状态不再持久化：`Runner.state` 仅本次页面加载的
 v0.1.37 已根据真实28/30页面采样启用 oralTimed：28短文朗读数字分按保底，30图表陈述只返回 `done` 并视为平台接受；`.abs-direction` 决定图表/朗读，不用图片数量。`tests/oral-timed.test.mjs` 覆盖 prepare→arm→start→录音阶段→结果→提交顺序、30 done直接提交、28低分重录、短文边界缺失转人工、已提交回执优先。
 
 v0.1.38 在“节奏与调试”增加默认关闭的开发者选项 **重做已提交题目（仅调试）**（`devRedoSubmitted`）：开启后忽略提交时间回执导致的整题跳过，允许再作答/录音；不会清除或修改平台成绩。可见提交确认弹窗、缺图、口语失败等安全边界仍生效；提交回读只接受与旧回执不同的新提交时间/成绩，旧回执不会被当成本次成功。`tests/dev-redo.test.mjs` 覆盖默认关闭、开启后重做、不绕过待确认、oralTimed复做、旧回执基线、设置项存在。
+
+v0.1.39 适配真实看图说话（oralTimed picture）：`talk about the picture displayed on the screen + 45 seconds to prepare + one minute to talk about it` 由 `.abs-direction` 判为独立图片描述分支；读取当前题图片并经 `Prompts.pictureDescribe` 提取可见事实，再由 `Prompts.pictureSpeech` 生成不编造情节的一分钟稿；结果固定 `done` 直接提交。`tests/picture-speaking.test.mjs` 覆盖判型、读图Prompt、缺图fail-closed、完整时序顺序、已提交回执优先。
+
+v0.1.40 修复逐句朗读 TTS 把 `.sentence-html-container` 的 `//` 意群分隔符读进音频的问题：新增 `cleanOralSpeechText`，TTS前移除半角/全角成对斜杠标记、零宽字符、前导编号并规范空白/标点前空格，保留正常单词与单斜杠；`recordSentenceOnce` 不再直接把原始DOM文本送TTS。`tests/oral-tts-text.test.mjs` 4项覆盖真实句子、全角/连续/零宽/编号、实际TTS入参、源码不再旧逻辑。
+
+v0.1.41 将TTS移除标记做成设置项 **TTS 移除标记**（`oralRemoveTokens`，默认`//,／／,⁄⁄`）：英文或中文逗号分隔多个字面量，自动去空白/去重/按长度优先移除，**不是正则**；每次逐句朗读无论是否命中都会清洗，命中配置项时日志列出实际移除项。保留始终执行的基础规范化（零宽字符、前导编号、空白与标点前空格）。`tests/oral-tts-text.test.mjs` 增至7项：自定义`//,ZZZ`实际TTS入参只保留自然文本、逗号分隔解析、空配置仍基础清洗、单斜杠不乱删。
 
 `tests/serve.mjs` 是仅本机回环的烟雾测试静态服务器（默认端口 8766），用于把工作区脚本临时加载到已登录页面，不会自动部署到生产脚本管理器。
 

@@ -4,6 +4,48 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [0.1.41] - 2026-12-19
+
+### Added（TTS 移除标记可配置）
+
+- `DEFAULT_SETTINGS.oralRemoveTokens = '//,／／,⁄⁄'`；UI口语设置新增输入框 `cfgOralRemoveTokens`，说明“逗号分隔”，保存/读取绑定完整。
+- 新增 `parseOralRemoveTokens()`：支持英文`,`或中文`，`分隔；每项 `trim`、去空、去重、按长度降序。移除项是普通字面量，不做正则解释；空字符串表示不移除任何配置字面量。
+- `cleanOralSpeechText(raw, removeTokens)` 始终先做基础规范化（零宽字符、前导题号、空白、标点前空格），再逐项做字面量替换；默认仍移除`//,／／,⁄⁄`，单个`/`和正常单词/标点保留。
+- `recordSentenceOnce()` 每次从设置读取 `oralRemoveTokens` 并传入清洗函数；日志只列实际命中的配置项。
+
+### Tests
+
+- `tests/oral-tts-text.test.mjs` 增至7项，覆盖自定义`//,ZZZ`实际TTS入参、中文/英文逗号分隔与去重、`[x]`/`.`按字面量不按正则、空配置仍基础清洗、undefined使用默认。
+- 全量64/64通过。
+
+## [0.1.40] - 2026-12-19
+
+### Fixed（逐句朗读TTS带入 // 意群标记）
+
+- 真实逐句朗读页面 `.sentence-html-container` 含 `//` 意群分隔（如 `Innovation is seeing // what everybody has seen, // and thinking // ...`）；旧 `recordSentenceOnce` 只去掉前导编号，把 `//` 原样送入TTS。
+- 新增纯函数 `cleanOralSpeechText`：移除成对半角`/`/全角`／`⁄`标记、零宽字符、前导编号，规范空白和标点前空格；不删除正常单词、标点或`and/or`中的单斜杠。
+- `recordSentenceOnce` 现在始终用清洗后的自然文本调用 `ttsForScript`；日志提示已移除 `//`；清洗后为空则停止。
+- 备注：本修复解决TTS输入污染；此前已下载的音频早于修复，尚不能倒推其准确度21/完整度23全部由`//`造成，需更新脚本后在新一次未提交朗读上验证评分。
+
+### Tests
+
+- 新增 `tests/oral-tts-text.test.mjs` 4项；全量61/61通过。
+
+## [0.1.39] - 2026-12-19
+
+### Added（oralTimed 看图说话题）
+
+- 真实浏览器采样 v0.1.38：u2g149 Directions `talk about the picture displayed on the screen / 45 seconds to prepare / one minute to talk about it`，`.p-oral-personal-state` 内含640×415图片和`start`；点击后`00:45`准备→自动`.ucomp-recorder/.button-record` + `01:00`录音（无`.record-sentence-container`，`.record-button-group`带“点击按钮，结束录音”）→自动停止→`.score_layout = done`。旧`.course-page-tip-time`全程保留。
+- `timedSpeechPlan` 新增 `{chart:false,picture:true,prepareSec:45,speakSec:60}`；`detectKind` 同步识别该Directions，不再误停。
+- 新增 `Prompts.pictureDescribe`：只允许从图片读可见场景/人物/物件/动作/关系/文字，不推断姓名性格动机或不可见情节。
+- 新增 `Prompts.pictureSpeech`：根据图片事实写1分钟课堂描述稿，只使用给定事实，不编造事件/对白/数据/剧情。
+- `prepareTimedSpeech` 图片分支：通过`imageDataUrls`全量必需图片→视觉模型→结构化图片事实→生成稿→TTS时长校验；缺图/失败在模型与TTS前停止。
+- 图片描述与图表陈述一样返回 `done` 即接受，不比较数字保底；28仍数字分按保底。
+
+### Tests
+
+- 新增 `tests/picture-speaking.test.mjs` 5项；全量57/57通过。
+
 ## [0.1.38] - 2026-12-19
 
 ### Added（开发者调试重做）

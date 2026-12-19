@@ -188,7 +188,7 @@ test('oralTimed enabled: 28 reading identified as non-chart, 30 graph identified
   const env28 = createScriptEnv({ html: `<html><body><main><div class="abs-direction">In this task, you are to read aloud a short passage. You will have 45 seconds to go over the passage and one minute to read it aloud. Now here is the passage.</div><div class="p-oral-personal-state"><div class="button-start"></div></div></main></body></html>` });
   assert.equal(env28.I.detectKind(mainOf(env28)), 'oralTimed');
   const app28 = quietRunner(env28);
-  assert.deepEqual(JSON.parse(JSON.stringify(app28.timedSpeechPlan(mainOf(env28)))), { chart: false, prepareSec: 45, speakSec: 60, dir: 'In this task, you are to read aloud a short passage. You will have 45 seconds to go over the passage and one minute to read it aloud. Now here is the passage.' });
+  assert.deepEqual(JSON.parse(JSON.stringify(app28.timedSpeechPlan(mainOf(env28)))), { chart: false, picture: false, prepareSec: 45, speakSec: 60, dir: 'In this task, you are to read aloud a short passage. You will have 45 seconds to go over the passage and one minute to read it aloud. Now here is the passage.' });
   const env30 = snapshotEnv('30-further-speaking-task3.html');
   const app30 = quietRunner(env30);
   assert.equal(env30.I.detectKind(mainOf(env30)), 'oralTimed');

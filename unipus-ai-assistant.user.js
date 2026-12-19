@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         U校园AI助手（DeepSeek 全栈）
 // @namespace    https://github.com/Khihl-lucky/U-Campus-AI-Assistant
-// @version      0.1.38
+// @version      0.1.41
 // @description  为 U校园 AI 版课程打造的 DeepSeek 答题助手：自动遍历目录、文本/视觉解题、ASR 听力转写、TTS 口语作答、界面液态玻璃浮窗与多端点更新检查。
 // @author       Khihl
 // @license      GPL-3.0-or-later
@@ -34,8 +34,8 @@
    * 0. 元数据与通用工具
    * ========================================================================== */
   const SCRIPT_NAME = 'U校园AI助手';
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '0.1.38';
-  const BUILD = '20261219T1616';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '0.1.41';
+  const BUILD = '20261219T1816';
   const W = (typeof unsafeWindow !== 'undefined' ? unsafeWindow : (typeof window !== 'undefined' ? window : globalThis));
   const ROOT = (typeof document !== 'undefined' ? document : null);
   const NS = 'unipus.ai.v1';
@@ -60,6 +60,7 @@
     studyVocabulary: true,
     oralMinScore: 80,
     oralMaxAttempts: 5,
+    oralRemoveTokens: '//,／／,⁄⁄',  // literal substrings to remove before oral TTS; separate multiple items with comma
     requestIntervalMs: 250,
     questionDelayMs: 800,
     debug: false,
@@ -499,11 +500,26 @@
     };
   }
 
+  // v0.1.41: oral TTS removal tokens are configurable literal substrings separated by comma.
+  function parseOralRemoveTokens(value) {
+    const text = typeof value === 'string' ? value : DEFAULT_SETTINGS.oralRemoveTokens;
+    const seen = new Set();
+    return text.split(/[,，]/).map(x => x.trim()).filter(x => x && !seen.has(x) && seen.add(x)).sort((a, b) => b.length - a.length);
+  }
+  // oral-study-sentence DOM uses "//" as a sense-group display marker, not spoken content.
+  // Always normalize before TTS; configured tokens are removed literally (no regex interpretation).
+  function cleanOralSpeechText(raw, removeTokens) {
+    let s = String(raw == null ? '' : raw).replace(/[\u200b-\u200d\u2060\ufeff]/g, ' ');
+    s = s.replace(/^\s*\d+\s*[.)、]\s*/, '');
+    for (const token of parseOralRemoveTokens(removeTokens)) s = s.split(token).join(' ');
+    return s.replace(/\s+/g, ' ').replace(/\s+([,.;:!?])/g, '$1').trim();
+  }
+
   const PURE = {
     parseModelJson, versionParts, compareVersions, parseVersionFromText, pickBestUpdate,
     encodeWav16, wavInfo, audioBufferToMono16k, wavChunksFromBuffer,
     validateChoiceAnswers, validateFillAnswers, resolveStartPosition,
-    localDateKey, shouldShowDailyPromo, formatSponsorAmount, parseSponsorList, sponsorUrl, giteeSponsorUrl, sponsorSources, SPONSOR, Utils
+    localDateKey, shouldShowDailyPromo, formatSponsorAmount, parseSponsorList, sponsorUrl, giteeSponsorUrl, sponsorSources, SPONSOR, cleanOralSpeechText, parseOralRemoveTokens, Utils
   };
 
   /* ==========================================================================
@@ -869,6 +885,23 @@
         '要求：数据必须与给定事实一致，语言自然，适合直接 TTS 朗读；不要 Markdown、项目符号、标题或括注；约 ' + targetWords + ' 个英文单词，确保在 ' + timerSec + ' 秒内读完。',
         '只输出 JSON：{"script":"最终朗读稿"}。',
         '\n=== 图表事实 ===\n' + JSON.stringify(chartJson)
+      ].join('\n');
+    },
+    pictureDescribe(pageText) {
+      return [
+        '仔细观察这张课堂图片，只提取图片中实际可见的事实，供一分钟英语看图说话使用。',
+        '按场景、人物、物件、动作、位置/关系、可见文字或细节分组；描述人物时只写可见外貌、衣着、姿态、表情和互动，不推断姓名、性格、动机或图中看不到的情节。',
+        '只输出 JSON：{"scene":"","people":[],"objects":[],"actions":[],"relations":[],"visibleText":[]}。',
+        '\n=== 页面说明 ===\n' + String(pageText || '').slice(0, 6000)
+      ].join('\n');
+    },
+    pictureSpeech(pictureJson, timerSec, targetWords) {
+      return [
+        '根据给定图片事实写一段英语课堂看图说话/图片描述稿。',
+        '要求：开头点明场景，按空间顺序描述主要人物、物件、动作和相互关系，最后作简洁总结或合理感受；只使用给定事实，绝不编造图中没有的人物、事件、对白、数据或情节。',
+        '语言自然、适合直接 TTS 朗读；不要 Markdown、项目符号、标题、舞台动作或括号旁白；约 ' + targetWords + ' 个英文单词，确保正常语速能在 ' + timerSec + ' 秒内读完。',
+        '只输出 JSON：{"script":"最终口语稿"}。',
+        '\n=== 图片可见事实 ===\n' + JSON.stringify(pictureJson)
       ].join('\n');
     }
   };
@@ -1308,6 +1341,7 @@
                 <label class="set"><span class="set-label">处理口语题</span><input class="toggle" type="checkbox" id="cfgEnableOral"></label>
                 <label class="set" title="语音评分低于该分数时自动重录；达到保底分才进入下一题。默认 80"><span class="set-label">评分保底分</span><input class="uai-input small" id="cfgOralMinScore" type="number" min="0" max="100" step="1"></label>
                 <label class="set" title="同一题连续重录上限，默认 5。避免合成语音始终达不到保底分时无限消耗 API；达到上限会暂停且不提交。0 表示不限"><span class="set-label">重录上限<span class="set-hint">0 不限</span></span><input class="uai-input small" id="cfgOralMaxAttempts" type="number" min="0" max="50" step="1"></label>
+                <label class="set" title="逐句朗读送入 TTS 前始终会移除下列字面量；多个项目用逗号分隔，不是正则。默认 //,／／,⁄⁄；单个 / 不会删，除非明确加入。"><span class="set-label">TTS 移除标记<span class="set-hint">逗号分隔</span></span><input class="uai-input" id="cfgOralRemoveTokens" type="text" placeholder="//,／／,⁄⁄"></label>
               </div>
               <div class="group">
                 <div class="group-title"><span class="g-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span>答题与提交</div>
@@ -1364,7 +1398,7 @@
       this.$('#clearDebugBtn').addEventListener('click', () => { ui.app.debugLog = []; ui.log('调试缓冲已清空', 'muted'); });
       this.$('#footerQr').addEventListener('click', () => { if (ui._sponsorQrState === 'error') ui.loadSponsorAssets(true); });
       const save = () => ui.applyFormToSettings();
-      ['#cfgBaseUrl', '#cfgTextModel', '#cfgVisionModel', '#cfgVoice', '#cfgScope', '#cfgSubmitMode', '#cfgRequestInterval', '#cfgQuestionDelay', '#cfgDebug', '#cfgDevRedoSubmitted', '#cfgEnableOral', '#cfgOralMinScore', '#cfgOralMaxAttempts', '#cfgEnableDiscussion', '#cfgStudyVocabulary'].forEach(id => ui.$(id).addEventListener('change', save));
+      ['#cfgBaseUrl', '#cfgTextModel', '#cfgVisionModel', '#cfgVoice', '#cfgScope', '#cfgSubmitMode', '#cfgRequestInterval', '#cfgQuestionDelay', '#cfgDebug', '#cfgDevRedoSubmitted', '#cfgEnableOral', '#cfgOralMinScore', '#cfgOralMaxAttempts', '#cfgOralRemoveTokens', '#cfgEnableDiscussion', '#cfgStudyVocabulary'].forEach(id => ui.$(id).addEventListener('change', save));
       ui.$('#cfgApiKey').addEventListener('change', e => { const v = e.target.value.trim(); Store.setApiKey(v); ui.updateStatus(); ui.app.log(v ? 'API 密钥已保存（仅脚本存储）' : 'API 密钥已清空', v ? 'success' : 'warn'); });
       this.bindDrag();
       this.bindResize();
@@ -1573,6 +1607,7 @@
       [['#cfgEnableOral','enableOral'],['#cfgEnableDiscussion','enableDiscussion'],['#cfgStudyVocabulary','studyVocabulary'],['#cfgDebug','debug'],['#cfgDevRedoSubmitted','devRedoSubmitted']].forEach(([id,k]) => { this.$(id).checked = !!s[k]; });
       this.$('#cfgOralMinScore').value = String(Utils.clamp(Utils.int(s.oralMinScore, 80), 0, 100));
       this.$('#cfgOralMaxAttempts').value = String(Utils.clamp(Utils.int(s.oralMaxAttempts, 5), 0, 50));
+      this.$('#cfgOralRemoveTokens').value = String(s.oralRemoveTokens == null ? DEFAULT_SETTINGS.oralRemoveTokens : s.oralRemoveTokens);
     }
     applyFormToSettings() {
       const s = Store.getSettings();
@@ -1580,7 +1615,7 @@
       s.voice = this.$('#cfgVoice').value; s.scope = this.$('#cfgScope').value; s.submitMode = this.$('#cfgSubmitMode').value;
       s.requestIntervalMs = Math.round(Utils.clamp(parseFloat(this.$('#cfgRequestInterval').value) || 0, 0, 60) * 1000);
       s.questionDelayMs = Math.round(Utils.clamp(parseInt(this.$('#cfgQuestionDelay').value, 10) || 800, 100, 10000));
-      s.enableOral = this.$('#cfgEnableOral').checked; s.oralMinScore = Utils.clamp(Utils.int(this.$('#cfgOralMinScore').value, 80), 0, 100); s.oralMaxAttempts = Utils.clamp(Utils.int(this.$('#cfgOralMaxAttempts').value, 5), 0, 50); s.enableDiscussion = this.$('#cfgEnableDiscussion').checked; s.studyVocabulary = this.$('#cfgStudyVocabulary').checked; s.debug = this.$('#cfgDebug').checked; s.devRedoSubmitted = this.$('#cfgDevRedoSubmitted').checked;
+      s.enableOral = this.$('#cfgEnableOral').checked; s.oralMinScore = Utils.clamp(Utils.int(this.$('#cfgOralMinScore').value, 80), 0, 100); s.oralMaxAttempts = Utils.clamp(Utils.int(this.$('#cfgOralMaxAttempts').value, 5), 0, 50); s.oralRemoveTokens = this.$('#cfgOralRemoveTokens').value; s.enableDiscussion = this.$('#cfgEnableDiscussion').checked; s.studyVocabulary = this.$('#cfgStudyVocabulary').checked; s.debug = this.$('#cfgDebug').checked; s.devRedoSubmitted = this.$('#cfgDevRedoSubmitted').checked;
       Store.saveSettings(s); this.updateStatus();
     }
     updateStatus() {
@@ -2173,6 +2208,7 @@
     const timedDir = Utils.oneLine((main.querySelector('.abs-direction') || {}).innerText || '');
     if (/read aloud a short passage/i.test(timedDir) && /45 seconds to go over the passage/i.test(timedDir) && /one minute to read it aloud/i.test(timedDir)) return 'oralTimed';
     if (/\b(describe|analy[sz]e|interpret|explain)\b[\s\S]{0,100}\b(chart|graph|table|figure|diagram)\b/i.test(timedDir) || /\b(chart|graph)\b[\s\S]{0,60}\b(present|describe|talk about)\b/i.test(timedDir)) return 'oralTimed';
+    if (/\btalk about the picture displayed on the screen\b/i.test(timedDir) && /45 seconds to prepare/i.test(timedDir) && /one minute to talk about it/i.test(timedDir)) return 'oralTimed';
     if (main.querySelector('.p-oral-personal-state .button-start, .oral-personal-state .button-start')) return 'oralTimed';
     if (main.querySelector('.oral-personal-state-wrapper, .oral-personal-state__reply, .p-oral-personal-state')) return 'oralPersonal';
     if (main.querySelector('video, audio, .text-material-wrapper, .component-htmlview')) return 'material';
@@ -2762,9 +2798,17 @@
       // No persistence. Handlers keep their local `items` array for this invocation only.
     }
     async recordSentenceOnce(index, voice, retry) {
-      const rowText = Utils.oneLine((qsa('main .oral-study-sentence')[index] && qsa('main .oral-study-sentence')[index].querySelector('.sentence-html-container') || qsa('main .oral-study-sentence')[index]).innerText || '');
-      const script = rowText.replace(/^\s*\d+[.)]\s*/, '');
-      if (!script) throw new Error('第' + (index + 1) + '句文本为空');
+      const row = qsa('main .oral-study-sentence')[index];
+      const sourceEl = row && row.querySelector('.sentence-html-container');
+      const rawText = (sourceEl || row || {}).innerText || '';
+      const removeTokens = Store.getSettings().oralRemoveTokens;
+      const configuredTokens = parseOralRemoveTokens(removeTokens);
+      const script = cleanOralSpeechText(rawText, removeTokens);
+      if (!script) throw new Error('第' + (index + 1) + '句清洗后文本为空');
+      const foundTokens = configuredTokens.filter(token => rawText.includes(token));
+      if (foundTokens.length) {
+        await this.log('第 ' + (index + 1) + ' 句已按设置移除 TTS 标记：' + foundTokens.join('、') + '；仅将清洗后的文本送入 TTS。', 'muted');
+      }
       const synth = await this.ttsForScript(script, voice);
       await this.log('第 ' + (index + 1) + ' 句 TTS 时长 ' + synth.duration.toFixed(2) + ' 秒，开始录音', 'cyan');
       this.injector.arm();
@@ -3017,8 +3061,9 @@
     timedSpeechPlan(main) {
       const dir = Utils.oneLine((main.querySelector('.abs-direction') || {}).innerText || '');
       if (/\b(describe|analy[sz]e|interpret|explain)\b[\s\S]{0,100}\b(chart|graph|table|figure|diagram)\b/i.test(dir)
-        || /\b(chart|graph)\b[\s\S]{0,60}\b(present|describe|talk about)\b/i.test(dir)) return { chart: true, prepareSec: 45, speakSec: 60, dir };
-      if (/read aloud a short passage/i.test(dir) && /45 seconds to go over the passage/i.test(dir) && /one minute to read it aloud/i.test(dir)) return { chart: false, prepareSec: 45, speakSec: 60, dir };
+        || /\b(chart|graph)\b[\s\S]{0,60}\b(present|describe|talk about)\b/i.test(dir)) return { chart: true, picture: false, prepareSec: 45, speakSec: 60, dir };
+      if (/\btalk about the picture displayed on the screen\b/i.test(dir) && /45 seconds to prepare/i.test(dir) && /one minute to talk about it/i.test(dir)) return { chart: false, picture: true, prepareSec: 45, speakSec: 60, dir };
+      if (/read aloud a short passage/i.test(dir) && /45 seconds to go over the passage/i.test(dir) && /one minute to read it aloud/i.test(dir)) return { chart: false, picture: false, prepareSec: 45, speakSec: 60, dir };
       throw new ManualError('无法从 .abs-direction 判定整段口语类型/限时；已停止，不点击 start、不注入 TTS。');
     }
     async waitTimedRecorderStage(main, plan) {
@@ -3055,6 +3100,24 @@
         }
         throw new Error('图表陈述多次生成仍超过 60 秒');
       }
+      if (plan.picture) {
+        const images = await this.imageDataUrls(main); if (!images.length) throw new ManualError('看图说话没有取得可用图片；已停止，不生成稿、不录音。');
+        this.ui.thinking(true, '视觉模型看图提取可见事实中…');
+        let raw;
+        try { raw = await this.client.vision(Prompts.pictureDescribe(pageText), images, { temperature: 0.1, jsonMode: true }); }
+        finally { this.ui.thinking(false); }
+        let picture; try { picture = parseModelJson(raw); } catch (e) { throw new Error('图片描述 JSON 解析失败：' + e.message); }
+        this.log('图片可见要点：' + Utils.oneLine(JSON.stringify(picture)).slice(0, 240), 'pink');
+        let words = this.targetWords(plan.speakSec - 2), limit = plan.speakSec - 1.5;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const checked = await this.askJson(Prompts.pictureSpeech(picture, plan.speakSec, words), data => data && typeof data.script === 'string' && data.script.trim().length > 50 ? { ok: true, script: Utils.oneLine(data.script) } : { ok: false, error: 'script 缺失或过短' }, '生成看图说话稿');
+          const synth = await this.ttsForScript(checked.script, settings.voice || 'stella');
+          this.log('看图说话 TTS ' + synth.duration.toFixed(1) + ' 秒 / 限时 ' + plan.speakSec + ' 秒', 'cyan');
+          if (synth.duration <= limit) return { synth, script: checked.script, chart: false, picture: true };
+          words = Math.max(30, Math.floor(words * (limit / synth.duration) * 0.9));
+        }
+        throw new Error('看图说话稿多次生成仍超过 ' + plan.speakSec + ' 秒');
+      }
       const passage = this.extractPassage(main);
       if (!passage) throw new Error('未提取到朗读短文');
       let synth = await this.ttsForScript(passage, settings.voice || 'stella');
@@ -3079,7 +3142,7 @@
       // 28 passage reading returns numeric score(s) and is compared with oralMinScore.
       if (domResult === 'done') {
         result = 'done'; items[0] = { score: 'done', voice: item && item.voice || preferred, skipped: true, passed: true };
-        this.log('整段口语当前结果为 done（30图表陈述固定 done），本轮作答已被接受，不重录，进入提交。', 'lime');
+        this.log('整段口语当前结果为 done（30图表陈述/看图说话等done型整段口语），本轮作答已被接受，不重录，进入提交。', 'lime');
       } else if (domNum != null && domNum >= floor) {
         result = String(domNum); items[0] = { score: domNum, voice: item && item.voice || preferred, skipped: true, passed: true };
         this.log('整段口语当前已有评分 ' + domNum + ' ≥ 保底 ' + floor + '，不重录，进入提交。', 'lime');
@@ -3135,7 +3198,7 @@
           } else {
             item = { score: raw, voice: take.voice || preferred, attempts: ((item && item.attempts) || 0) + 1, passed: true, at: Date.now() };
             items[0] = item; this.saveOralProgress(meta, items, 'oralTimed');
-            passed = true; result = raw; this.log('整段口语返回 done（30图表陈述固定 done），平台接受本次录音，进入提交。', 'success'); break;
+            passed = true; result = raw; this.log('整段口语返回 done（30图表陈述/看图说话等done型整段口语），平台接受本次录音，进入提交。', 'success'); break;
           }
         }
         if (!passed) throw new Error('整段口语连续 ' + maxAttempts + ' 次未达到保底分 ' + floor + '；已暂停且未提交。下次开始会在已有录音基础上继续重录。');
