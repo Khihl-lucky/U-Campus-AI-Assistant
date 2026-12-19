@@ -4,7 +4,7 @@
 // @version      0.1.41
 // @description  为 U校园 AI 版课程打造的 DeepSeek 答题助手：自动遍历目录、文本/视觉解题、ASR 听力转写、TTS 口语作答、界面液态玻璃浮窗与多端点更新检查。
 // @author       Khihl
-// @license      GPL-3.0-or-later
+// @license      MIT
 // @match        https://ucontent.unipus.cn/*
 // @icon         https://ucontent.unipus.cn/favicon.ico
 // @downloadURL  https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/unipus-ai-assistant.user.js

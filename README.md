@@ -222,7 +222,7 @@ U-Campus-AI-Assistant/
 ## 更新日志与许可
 
 - 技术更新记录见 **[CHANGELOG.md](./CHANGELOG.md)**。
-- 仓库 `LICENSE` 为 MIT License；脚本头部另标注 `GPL-3.0-or-later`，分发前请按你的发布策略核对两者。
+- 仓库 `LICENSE` 与脚本头部均采用 **MIT License**。
 
 ---
 
