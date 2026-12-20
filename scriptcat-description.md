@@ -10,23 +10,15 @@ v0.1.43 · MIT · 非官方用户脚本 · 自备 DeepSeek API Key
 
 充分利用 DeepSeek 的 ASR（语音识别）与语音合成（TTS）：课程音频自动转写成文字，口语答案自动成稿、合成语音并上传评分 —— **把音频题与口语题做到全自动化**；基本的文字题更轻松。只需一个自己的 DeepSeek API Key，密钥只保存在脚本管理器本地，日志与调试导出会脱敏。
 
-## 高分实拍与界面
+## 高分实拍
 
-**口语题实拍：连续四句 97 / 97 / 97 / 95，准确度、流利度、完整度都看得见。**
+> 点击图片可查看原图。
 
-![U校园口语题高分实拍](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/01-oral-high-scores.png)
-
-**听力题实拍：课程音频自动转写后，听力填空直接填好。**
-
-![U校园听力题高分实拍](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/02-listening-question.png)
-
-**视频题实拍：视频填空自动完成。**
-
-![U校园视频题高分实拍](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/03-video-question.png)
-
-**现代 UI 界面：API / 模型 / 运行状态一目了然，开始、暂停、设置、日志一屏操作。**
-
-![U校园AI助手现代UI界面](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/04-modern-ui.png)
+| 口语题实拍：97 / 97 / 97 / 95 | 现代 UI 界面 |
+| :---: | :---: |
+| [![U校园口语题高分实拍](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/01-oral-high-scores.png)](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/01-oral-high-scores.png) | [![U校园AI助手现代UI界面](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/04-modern-ui.png)](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/04-modern-ui.png) |
+| **听力题实拍：听力填空自动作答** | **视频题实拍：视频填空自动完成** |
+| [![U校园听力题高分实拍](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/02-listening-question.png)](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/02-listening-question.png) | [![U校园视频题高分实拍](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/03-video-question.png)](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/03-video-question.png) |
 
 ## 为什么选它
 
