@@ -13,7 +13,7 @@
 - 按 README 写作规则收敛：只保留用户向内容；「最近更新」不再写入 README（统一由 CHANGELOG 维护）；内部术语（WAV 切片、setter 回写、DOM、AudioContext 等）改为用户可读表述，工程细节归 DEVELOPMENT；SVG 主图/流程图使用 `raw.githubusercontent.com` 绝对地址，徽章与所有链接均使用绝对 HTTPS URL，无 HTML 标签、无相对路径。
 - 设置速查表改用界面设置项名称，不再罗列内部配置键。
 - 版面调整：徽章行与版本行移回主图正下方，卖点标题与说明紧随其后。
-- 新增 4 张实拍截图（存放于 `assets/readme/shots/`，README 用 `raw.githubusercontent.com` 绝对地址引用）：高分口语题（97/97/97/95）、高分听力题（听力填空自动作答）、高分视频题（视频填空自动作答）、现代 UI 界面；均使用压缩后的 PNG，四张合计约 474 KB。README 在「为什么选它」卖点与边界说明之后、「三步开始」之前新增「高分实拍与界面」小节（主张 → 解释 → 证据 → 行动）：2×2 Markdown 表格截图墙（上排口语题 + 现代 UI，下排听力题 + 视频题），每张图带短标题、点击可查看原图；`scriptcat-description.md` 同步。
+- 新增 4 张实拍截图（源文件仍保存在仓库 `assets/readme/shots/`）：高分口语题（97/97/97/95）、高分听力题（听力填空自动作答）、高分视频题（视频填空自动作答）、现代 UI 界面；均使用压缩后的 PNG，四张合计约 474 KB。README 在「为什么选它」卖点与边界说明之后、「三步开始」之前新增「高分实拍与界面」小节（主张 → 解释 → 证据 → 行动）：2×2 Markdown 表格截图墙（上排口语题 + 现代 UI，下排听力题 + 视频题），每张图带短标题、点击可查看原图。截图外链改用 Gitee raw 绝对地址（`https://gitee.com/khihl123/sponsor/raw/master/images/Uschool/<文件名>`，已逐张校验 200 且 SHA-256 与仓库内压缩 PNG 一致），国内访问更稳；`scriptcat-description.md` 同步。
 
 ### Changed
 

@@ -30,9 +30,9 @@ v0.1.43 · MIT · 非官方用户脚本 · 自备 DeepSeek API Key
 
 | 口语题实拍：97 / 97 / 97 / 95 | 现代 UI 界面 |
 | :---: | :---: |
-| [![U校园口语题高分实拍](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/01-oral-high-scores.png)](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/01-oral-high-scores.png) | [![U校园AI助手现代UI界面](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/04-modern-ui.png)](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/04-modern-ui.png) |
+| [![U校园口语题高分实拍](https://gitee.com/khihl123/sponsor/raw/master/images/Uschool/%E9%AB%98%E5%88%86%E5%8F%A3%E8%AF%AD%E9%A2%98_compressed.png)](https://gitee.com/khihl123/sponsor/raw/master/images/Uschool/%E9%AB%98%E5%88%86%E5%8F%A3%E8%AF%AD%E9%A2%98_compressed.png) | [![U校园AI助手现代UI界面](https://gitee.com/khihl123/sponsor/raw/master/images/Uschool/%E7%8E%B0%E4%BB%A3UI%E7%95%8C%E9%9D%A2_compressed.png)](https://gitee.com/khihl123/sponsor/raw/master/images/Uschool/%E7%8E%B0%E4%BB%A3UI%E7%95%8C%E9%9D%A2_compressed.png) |
 | **听力题实拍：听力填空自动作答** | **视频题实拍：视频填空自动完成** |
-| [![U校园听力题高分实拍](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/02-listening-question.png)](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/02-listening-question.png) | [![U校园视频题高分实拍](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/03-video-question.png)](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/03-video-question.png) |
+| [![U校园听力题高分实拍](https://gitee.com/khihl123/sponsor/raw/master/images/Uschool/%E9%AB%98%E5%88%86%E5%90%AC%E5%8A%9B%E9%A2%98_compressed.png)](https://gitee.com/khihl123/sponsor/raw/master/images/Uschool/%E9%AB%98%E5%88%86%E5%90%AC%E5%8A%9B%E9%A2%98_compressed.png) | [![U校园视频题高分实拍](https://gitee.com/khihl123/sponsor/raw/master/images/Uschool/%E9%AB%98%E5%88%86%E8%A7%86%E9%A2%91%E9%A2%98_compressed.png)](https://gitee.com/khihl123/sponsor/raw/master/images/Uschool/%E9%AB%98%E5%88%86%E8%A7%86%E9%A2%91%E9%A2%98_compressed.png) |
 
 ## 三步开始
 
