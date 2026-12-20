@@ -1,7 +1,7 @@
 {
   "name": "unipus-ai-assistant-local",
   "private": true,
-  "version": "0.1.42",
+  "version": "0.1.43",
   "license": "MIT",
   "description": "Local test harness dependencies for the U校园 userscript. Dev-only; not bundled.",
   "scripts": {

@@ -1,18 +1,18 @@
 // ==UserScript==
 // @name         U校园AI助手（DeepSeek 全栈）
 // @namespace    https://github.com/Khihl-lucky/U-Campus-AI-Assistant
-// @version      0.1.42
-// @description  为 U校园 AI 版课程打造的 DeepSeek 答题助手：自动遍历目录、文本/视觉解题、ASR 听力转写、TTS 口语作答、界面液态玻璃浮窗与多端点更新检查。
+// @version      0.1.43
+// @description  🎓 U校园 AI 版答题助手｜就算是口语、听力、听力填空、视频题，也能拿高分！用 DeepSeek ASR 自动转写课程音频，用语音合成让口语题自动成稿、发声并上传评分——音频题与口语题全自动化；文字题更轻松。只需一个 DeepSeek Key，支持保底重录，三档提交默认确认更稳。
 // @tag          U校园
 // @tag          U校园AI版
-// @tag          大学英语
-// @tag          英语视听说
-// @tag          DeepSeek
+// @tag          答题辅助
+// @tag          学习辅助
 // @tag          AI答题
+// @tag          DeepSeek
 // @tag          自动答题
 // @tag          听力转写
 // @tag          口语练习
-// @tag          学习助手
+// @tag          Unipus
 // @author       Khihl
 // @license      MIT
 // @match        https://ucontent.unipus.cn/*
@@ -44,8 +44,8 @@
    * 0. 元数据与通用工具
    * ========================================================================== */
   const SCRIPT_NAME = 'U校园AI助手';
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '0.1.42';
-  const BUILD = '20261219T1908';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '0.1.43';
+  const BUILD = '20261221T0115';
   const W = (typeof unsafeWindow !== 'undefined' ? unsafeWindow : (typeof window !== 'undefined' ? window : globalThis));
   const ROOT = (typeof document !== 'undefined' ? document : null);
   const NS = 'unipus.ai.v1';

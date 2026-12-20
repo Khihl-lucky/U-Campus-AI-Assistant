@@ -10,7 +10,7 @@ const source = fs.readFileSync(path.resolve(here, '../unipus-ai-assistant.user.j
 const gmStore = new Map();
 const sandbox = {
   console, TextEncoder, TextDecoder, URL, setTimeout, clearTimeout, setInterval, clearInterval,
-  GM_info: { script: { version: '0.1.42' } },
+  GM_info: { script: { version: '0.1.43' } },
   GM_getValue: (k, d) => gmStore.has(k) ? gmStore.get(k) : d,
   GM_setValue: (k, v) => { gmStore.set(k, String(v)); },
   GM_xmlhttpRequest: () => ({ abort() {} })
@@ -21,7 +21,7 @@ const I = sandbox.__UNIPUS_AI_INTERNALS__;
 const plain = x => JSON.parse(JSON.stringify(x));
 
 test('脚本可在无 DOM 环境完成求值并暴露纯函数', () => {
-  assert.equal(I.VERSION, '0.1.42');
+  assert.equal(I.VERSION, '0.1.43');
   assert.equal(typeof I.validateChoiceAnswers, 'function');
 });
 
