@@ -2,13 +2,13 @@
 
 ![U校园 AI 助手：从当前题目到提交确认](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/hero.svg)
 
-**就算是口语题、听力题、听力填空题、视频题，也能拿高分！**
-
-充分利用 DeepSeek 的 ASR（语音识别）与语音合成（TTS）：课程音频自动转写成文字，口语答案自动成稿、合成语音并上传评分 —— **把音频题与口语题做到全自动化**；基本的文字题更轻松。只需一个自己的 DeepSeek API Key，密钥只保存在脚本管理器本地，日志与调试导出会脱敏。
-
 ![platform](https://img.shields.io/badge/platform-ScriptCat%20%C2%B7%20Tampermonkey%20%C2%B7%20Violentmonkey-3b82f6?style=flat-square) ![DeepSeek](https://img.shields.io/badge/DeepSeek-text%20%C2%B7%20vision%20%C2%B7%20ASR%20%C2%B7%20TTS-818cf8?style=flat-square) ![submit](https://img.shields.io/badge/submit-preview%20%C2%B7%20confirm%20%C2%B7%20auto-22d3ee?style=flat-square)
 
 v0.1.43 · MIT · 非官方用户脚本 · 自备 DeepSeek API Key
+
+**就算是口语题、听力题、听力填空题、视频题，也能拿高分！**
+
+充分利用 DeepSeek 的 ASR（语音识别）与语音合成（TTS）：课程音频自动转写成文字，口语答案自动成稿、合成语音并上传评分 —— **把音频题与口语题做到全自动化**；基本的文字题更轻松。只需一个自己的 DeepSeek API Key，密钥只保存在脚本管理器本地，日志与调试导出会脱敏。
 
 ## 为什么选它
 
