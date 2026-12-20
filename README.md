@@ -44,6 +44,8 @@
 
 ### 2. 安装本脚本
 
+- **直接通过当前网站提供的安装途径安装**：在当前脚本网站页面点击安装入口即可；也可以使用下面的 Raw / 镜像地址手动安装。
+
 点击下面的 GitHub Raw 地址，脚本管理器会自动识别 `.user.js` 并进入安装页：
 
 **[安装 U校园AI助手（GitHub Raw）](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/unipus-ai-assistant.user.js)**
