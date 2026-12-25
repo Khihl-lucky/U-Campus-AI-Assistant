@@ -10,10 +10,10 @@
 
 - 重写 `README.md` / `scriptcat-description.md`（正文保持一致）：面向用户的「为什么选它 → 三步开始 → 三种提交模式 → 支持题型 → 工作原理 → 8 条 FAQ → 设置速查 → 使用前请知悉 → 许可」，保留首次计分不可逆、角色扮演手动、格式校验不等于平台判分等必要边界。
 - 首屏与「为什么选它」按真实强项重写：主打「就算是口语题、听力题、听力填空题、视频题，也能拿高分」，把「DeepSeek ASR 自动转写课程音频 + 语音合成让口语题自动成稿、发声并上传评分 → 音频题与口语题全自动化」作为核心卖点，文字题只作「更轻松」的收尾对比；题型表把「听力」行扩为「听力 / 听力填空 / 视频题」。
-- 按 README 写作规则收敛：只保留用户向内容；「最近更新」不再写入 README（统一由 CHANGELOG 维护）；内部术语（WAV 切片、setter 回写、DOM、AudioContext 等）改为用户可读表述，工程细节归 DEVELOPMENT；SVG 主图/流程图使用 `raw.githubusercontent.com` 绝对地址，徽章与所有链接均使用绝对 HTTPS URL，无 HTML 标签、无相对路径。
+- 按 README 写作规则收敛：只保留用户向内容；「最近更新」不再写入 README（统一由 CHANGELOG 维护）；内部术语（WAV 切片、setter 回写、DOM、AudioContext 等）改为用户可读表述，工程细节归 DEVELOPMENT；SVG 主图/流程图与截图统一使用 jsDelivr GitHub 源绝对地址（`https://cdn.jsdelivr.net/gh/Khihl-lucky/U-Campus-AI-Assistant@main/assets/readme/...`，文件本体仍托管在 GitHub 仓库），徽章与所有链接均使用绝对 HTTPS URL，无 HTML 标签、无相对路径；安装用 Raw 链接保持 `raw.githubusercontent.com` 不变。
 - 设置速查表改用界面设置项名称，不再罗列内部配置键。
 - 版面调整：徽章行与版本行移回主图正下方，卖点标题与说明紧随其后。
-- 新增 4 张实拍截图（存放于仓库 `assets/readme/shots/`）：高分口语题（97/97/97/95）、高分听力题（听力填空自动作答）、高分视频题（视频填空自动作答）、现代 UI 界面；均使用压缩后的 PNG，四张合计约 474 KB。README 在「为什么选它」卖点与边界说明之后、「三步开始」之前新增「高分实拍与界面」小节（主张 → 解释 → 证据 → 行动）：2×2 Markdown 表格截图墙（上排口语题 + 现代 UI，下排听力题 + 视频题），每张图带短标题、点击可查看原图；`scriptcat-description.md` 同步。截图只使用 `raw.githubusercontent.com` 绝对地址（脚本猫只接受 GitHub 托管图片；Gitee raw 外链已验证可访问但实测脚本猫不接受，故已回退）。
+- 新增 4 张实拍截图（存放于仓库 `assets/readme/shots/`）：高分口语题（97/97/97/95）、高分听力题（听力填空自动作答）、高分视频题（视频填空自动作答）、现代 UI 界面；均使用压缩后的 PNG，四张合计约 474 KB。README 在「为什么选它」卖点与边界说明之后、「三步开始」之前新增「高分实拍与界面」小节（主张 → 解释 → 证据 → 行动）：2×2 Markdown 表格截图墙（上排口语题 + 现代 UI，下排听力题 + 视频题），每张图带短标题、点击可查看原图；`scriptcat-description.md` 同步。README 全部仓库配图（主图/流程图/4 张截图）改用 `cdn.jsdelivr.net/gh/Khihl-lucky/U-Campus-AI-Assistant@main/assets/readme/...` 的 GitHub 源 CDN 绝对地址，与头部脚本同款、国内访问更稳；Gitee raw 外链实测脚本猫不接受，未使用。
 
 ### Changed
 

@@ -1,6 +1,6 @@
 # U校园AI助手（DeepSeek 全栈）
 
-![U校园 AI 助手：从当前题目到提交确认](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/hero.svg)
+![U校园 AI 助手：从当前题目到提交确认](https://cdn.jsdelivr.net/gh/Khihl-lucky/U-Campus-AI-Assistant@main/assets/readme/hero.svg)
 
 ![platform](https://img.shields.io/badge/platform-ScriptCat%20%C2%B7%20Tampermonkey%20%C2%B7%20Violentmonkey-3b82f6?style=flat-square) ![DeepSeek](https://img.shields.io/badge/DeepSeek-text%20%C2%B7%20vision%20%C2%B7%20ASR%20%C2%B7%20TTS-818cf8?style=flat-square) ![submit](https://img.shields.io/badge/submit-preview%20%C2%B7%20confirm%20%C2%B7%20auto-22d3ee?style=flat-square)
 
@@ -30,9 +30,9 @@ v0.1.43 · MIT · 非官方用户脚本 · 自备 DeepSeek API Key
 
 | 口语题实拍：97 / 97 / 97 / 95 | 现代 UI 界面 |
 | :---: | :---: |
-| [![U校园口语题高分实拍](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/01-oral-high-scores.png)](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/01-oral-high-scores.png) | [![U校园AI助手现代UI界面](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/04-modern-ui.png)](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/04-modern-ui.png) |
+| [![U校园口语题高分实拍](https://cdn.jsdelivr.net/gh/Khihl-lucky/U-Campus-AI-Assistant@main/assets/readme/shots/01-oral-high-scores.png)](https://cdn.jsdelivr.net/gh/Khihl-lucky/U-Campus-AI-Assistant@main/assets/readme/shots/01-oral-high-scores.png) | [![U校园AI助手现代UI界面](https://cdn.jsdelivr.net/gh/Khihl-lucky/U-Campus-AI-Assistant@main/assets/readme/shots/04-modern-ui.png)](https://cdn.jsdelivr.net/gh/Khihl-lucky/U-Campus-AI-Assistant@main/assets/readme/shots/04-modern-ui.png) |
 | **听力题实拍：听力填空自动作答** | **视频题实拍：视频填空自动完成** |
-| [![U校园听力题高分实拍](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/02-listening-question.png)](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/02-listening-question.png) | [![U校园视频题高分实拍](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/03-video-question.png)](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/shots/03-video-question.png) |
+| [![U校园听力题高分实拍](https://cdn.jsdelivr.net/gh/Khihl-lucky/U-Campus-AI-Assistant@main/assets/readme/shots/02-listening-question.png)](https://cdn.jsdelivr.net/gh/Khihl-lucky/U-Campus-AI-Assistant@main/assets/readme/shots/02-listening-question.png) | [![U校园视频题高分实拍](https://cdn.jsdelivr.net/gh/Khihl-lucky/U-Campus-AI-Assistant@main/assets/readme/shots/03-video-question.png)](https://cdn.jsdelivr.net/gh/Khihl-lucky/U-Campus-AI-Assistant@main/assets/readme/shots/03-video-question.png) |
 
 ## 三步开始
 
@@ -86,7 +86,7 @@ U校园会提示「本单元仅记录第一次作答的得分」。脚本会跳�
 
 ## 工作原理
 
-![工作流程](https://raw.githubusercontent.com/Khihl-lucky/U-Campus-AI-Assistant/main/assets/readme/workflow.svg)
+![工作流程](https://cdn.jsdelivr.net/gh/Khihl-lucky/U-Campus-AI-Assistant@main/assets/readme/workflow.svg)
 
 1. **定位**：从当前页面选中的章节、阶段与任务开始，再按目录顺序向后推进。
 2. **识别**：自动判断题型，并选择对应的作答方式。
